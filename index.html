@@ -95,8 +95,8 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 .zakladki{display:flex;gap:8px;padding:6px 14px 4px}
 .zakladka{appearance:none;-webkit-appearance:none;border:0;border-radius:0;margin:4px;flex:1 1 0;min-width:0;min-height:40px;padding:3px 2px 0;background:var(--tlo);color:var(--papier);font-family:var(--font-display);font-size:24px;line-height:1;text-transform:uppercase;cursor:pointer;box-shadow:0 -4px 0 0 var(--cien),0 4px 0 0 var(--cien),-4px 0 0 0 var(--cien),4px 0 0 0 var(--cien)}
 .zakladka[aria-selected="true"]{background:var(--akcent);color:var(--cien)}
-.lista{list-style:none;margin:0;padding:10px 20px 12px;display:flex;flex-direction:column;gap:16px;flex:1;min-height:0;overflow-y:auto}
-.ulepszenie{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 6px 8px 12px;background:var(--panel);box-shadow:0 -4px 0 0 var(--cien),0 4px 0 0 var(--cien),-4px 0 0 0 var(--cien),4px 0 0 0 var(--cien)}
+.lista{list-style:none;margin:0;padding:8px 16px 12px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow-y:auto}
+.ulepszenie{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 4px 6px 10px;background:var(--panel);box-shadow:0 -4px 0 0 var(--cien),0 4px 0 0 var(--cien),-4px 0 0 0 var(--cien),4px 0 0 0 var(--cien)}
 .ulepszenie .ik{width:32px;height:32px;display:block}
 .ulep-tekst{min-width:0}
 .ulep-nazwa{font-size:24px;line-height:1}
@@ -118,8 +118,11 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 @keyframes mignij{0%{background:var(--akcent)}50%{background:var(--panel)}75%{background:var(--akcent)}100%{background:var(--panel)}}
 
 /* Gra */
-.hud{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;background:var(--panel);box-shadow:0 4px 0 0 var(--cien)}
-.fala{font-family:var(--font-display);font-size:32px;line-height:1;padding-top:3px;text-transform:uppercase;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hud{position:relative;z-index:2;display:flex;align-items:center;gap:6px;padding:2px 4px 2px 10px;background:var(--panel);box-shadow:0 4px 0 0 var(--cien);transition:background-color 4s linear}
+.hud .przycisk{margin:4px 3px}
+.hud .przycisk.tempo{min-height:38px;min-width:50px}
+.hud .przycisk.kwadrat{width:40px;min-height:38px}
+.fala{font-family:var(--font-display);font-size:30px;line-height:1;padding-top:3px;text-transform:uppercase;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fala-z{font-size:.56em;opacity:.55;margin-left:1px}
 .zycie{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
 .pasek{position:relative;flex:1;min-width:40px;height:18px;background:var(--cien)}
@@ -128,16 +131,24 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 .zycie b{font-family:var(--font-display);font-weight:400;font-size:28px;line-height:1;padding-top:3px;min-width:2.2ch;text-align:right;font-variant-numeric:tabular-nums}
 .postep-fali{position:absolute;left:0;right:0;bottom:-4px;height:4px;background:var(--akcent);transform-origin:left center;transform:scaleX(0)}
 .arena{flex:1;min-height:0}
-.zostalo,.staty-fali{position:absolute;top:8px;margin:0;font-size:20px;line-height:1;color:var(--papier);text-shadow:0 2px 0 var(--cien),2px 0 0 var(--cien),-2px 0 0 var(--cien),0 -2px 0 var(--cien);pointer-events:none;font-variant-numeric:tabular-nums}
-.zostalo{left:10px}
-.staty-fali{right:10px;display:flex;align-items:center;gap:6px}
+.zostalo,.staty-fali{position:absolute;top:6px;margin:0;font-size:20px;line-height:1;color:var(--papier);text-shadow:0 2px 0 var(--cien),2px 0 0 var(--cien),-2px 0 0 var(--cien),0 -2px 0 var(--cien);pointer-events:none;font-variant-numeric:tabular-nums}
+.zostalo{left:8px}
+.staty-fali{right:8px;display:flex;align-items:center;gap:6px}
 .staty-tekst{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .ik-wrog{width:18px;height:18px;display:block;flex:none;filter:drop-shadow(0 2px 0 var(--cien))}
-.boss{position:absolute;left:10px;top:8px;width:calc(100% - 150px);max-width:260px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}
+.boss{position:absolute;left:8px;top:6px;width:calc(100% - 150px);max-width:260px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}
 .boss-nazwa{font-family:var(--font-display);font-size:22px;line-height:1;text-transform:uppercase;white-space:nowrap;color:var(--wrog);text-shadow:0 2px 0 var(--cien),2px 0 0 var(--cien),-2px 0 0 var(--cien),0 -2px 0 var(--cien)}
 .boss-pasek{position:relative;width:100%;height:12px;background:var(--cien)}
 .boss-pasek i{position:absolute;left:3px;top:3px;bottom:3px;width:0;background:var(--wrog)}
 .baner.czerwony .duzy{color:var(--wrog)}
+.baner.kraina .duzy{color:var(--blask,#a3ceff);background:linear-gradient(100deg,var(--blask,#a3ceff) 0 38%,#ffffff 44% 52%,var(--blask,#a3ceff) 58% 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 4px 0 var(--cien)) drop-shadow(4px 0 0 var(--cien)) drop-shadow(-4px 0 0 var(--cien)) drop-shadow(0 -4px 0 var(--cien))}
+.baner.kraina .maly{color:var(--blask,#a3ceff);letter-spacing:.05em;white-space:nowrap}
+.baner.kraina .pas{height:72px;background:linear-gradient(90deg,transparent,var(--cien) 14%,var(--cien) 86%,transparent)}
+.baner.kraina.graj{animation:baner-widac 3.6s steps(1,end) forwards}
+.baner.kraina.graj .pas{animation:baner-pas 3.6s steps(8,end) forwards}
+.baner.kraina.graj .duzy{animation:baner-napis 3.6s steps(1,end) forwards,blask-tytulu 1.5s steps(15,end) .45s 2}
+.baner.kraina.graj .maly{animation:kraina-podpis 3.6s steps(9,end) forwards}
+@keyframes kraina-podpis{0%{opacity:0;letter-spacing:.6em}25%{opacity:1;letter-spacing:.05em}100%{opacity:1;letter-spacing:.05em}}
 .baner.dlugi .duzy{font-size:min(80px,13vw)}
 .baner.bardzo-dlugi .duzy{font-size:min(64px,10.5vw)}
 .baner{position:absolute;left:0;right:0;top:14%;margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;opacity:0}
@@ -150,21 +161,32 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 @keyframes baner-widac{0%{opacity:1}72%{opacity:1}76%{opacity:0}80%{opacity:1}84%{opacity:0}88%{opacity:1}92%{opacity:0}100%{opacity:0}}
 @keyframes baner-pas{0%{transform:scaleX(0)}14%{transform:scaleX(1)}88%{transform:scaleX(1)}100%{transform:scaleX(0)}}
 @keyframes baner-napis{0%{transform:scale(2.6)}3%{transform:scale(2)}6%{transform:scale(1.5)}9%{transform:scale(.88)}12%{transform:scale(1.08)}15%{transform:scale(.97)}18%{transform:scale(1)}100%{transform:scale(1)}}
-.komunikat{position:absolute;left:16px;right:86px;bottom:14px;margin:0;padding:8px 10px 6px;text-align:center;background:var(--cien);color:var(--papier);font-size:20px;line-height:1.1;pointer-events:none;opacity:0}
+.komunikat{position:absolute;left:10px;right:72px;bottom:10px;margin:0;padding:8px 10px 6px;text-align:center;background:var(--cien);color:var(--papier);font-size:20px;line-height:1.1;pointer-events:none;opacity:0}
 .komunikat.graj{animation:komunikat 2.6s steps(1,end) forwards}
 @keyframes komunikat{0%{opacity:1}92%{opacity:1}100%{opacity:0}}
-.panel{position:relative;z-index:1;flex:none;height:clamp(196px,42%,330px);display:flex;flex-direction:column;background:var(--panel);box-shadow:0 -4px 0 0 var(--cien)}
-.panel-gora{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px 0}
+.panel{position:relative;z-index:1;flex:none;height:clamp(150px,34%,270px);display:flex;flex-direction:column;background:var(--panel);box-shadow:0 -4px 0 0 var(--cien);transition:background-color 4s linear}
+.panel.zwiniety{height:auto}
+.panel.zwiniety .zakladki,.panel.zwiniety .lista-gry{display:none}
+.panel.zwiniety .panel-gora{padding-bottom:4px}
+.panel-gora{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 0 12px}
+.zwin{appearance:none;-webkit-appearance:none;border:0;border-radius:0;margin:0;min-height:36px;padding:3px 6px 0 10px;display:inline-flex;align-items:center;gap:8px;background:none;color:var(--papier);cursor:pointer}
+.zwin:active{transform:translateY(2px)}
+.zwin .strzalka{width:14px;height:8px;display:block;background:var(--papier);opacity:.75;clip-path:polygon(0 0,100% 0,100% 25%,85.7% 25%,85.7% 50%,71.4% 50%,71.4% 75%,57.1% 75%,57.1% 100%,42.9% 100%,42.9% 75%,28.6% 75%,28.6% 50%,14.3% 50%,14.3% 25%,0 25%)}
+.panel.zwiniety .zwin .strzalka{transform:scaleY(-1)}
+.panel-ile{min-width:22px;height:22px;padding:3px 5px 0;background:var(--akcent);color:var(--cien);font-family:var(--font-display);font-weight:400;font-size:20px;line-height:1;text-align:center;animation:znaczek 1.2s steps(2,end) infinite}
 .panel-opis{font-size:18px;opacity:.7;text-align:right}
 .plus{font-family:var(--font-display);font-size:24px;color:var(--akcent);opacity:0}
 .plus.graj{animation:plus 1.4s steps(7,end) forwards}
 @keyframes plus{0%{opacity:1;transform:translateY(6px)}80%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
-.lista-gry{padding:8px 18px 12px;gap:14px}
-.lista-gry .ulepszenie{background:var(--tlo);padding:4px 4px 4px 10px;grid-template-columns:28px minmax(0,1fr) auto;gap:10px}
+#zakladki-gra{gap:4px;padding:0 8px}
+#zakladki-gra .zakladka{min-height:34px;font-size:22px}
+.lista-gry{padding:6px 12px 8px;gap:10px}
+.lista-gry .ulepszenie{background:var(--tlo);padding:2px 2px 2px 8px;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;transition:background-color 4s linear}
+#ekran-gra.bez-przejsc .hud,#ekran-gra.bez-przejsc .panel,#ekran-gra.bez-przejsc .lista-gry .ulepszenie{transition:none}
 .lista-gry .ulepszenie .ik{width:28px;height:28px}
 .lista-gry .ulep-nazwa{font-size:22px}
-.lista-gry .ulep-info{font-size:18px;margin-top:2px}
-.lista-gry .kup{min-height:40px;font-size:26px}
+.lista-gry .ulep-info{font-size:18px;margin-top:1px}
+.lista-gry .kup{min-height:36px;font-size:25px}
 .nakladka{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(12,14,22,.8)}
 .okno{width:100%;max-width:330px;display:flex;flex-direction:column;gap:14px;padding:18px 18px 14px;background:var(--panel)}
 .okno h2{margin:0;text-align:center;font-family:var(--font-display);font-weight:400;font-size:60px;line-height:.9;text-transform:uppercase;color:var(--akcent);text-shadow:0 4px 0 var(--cien)}
@@ -198,13 +220,13 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 .karta-um.odrzucona{opacity:.35}
 @keyframes karta-wjazd{0%{opacity:0;transform:translateY(36px)}100%{opacity:1;transform:none}}
 /* Umiejętności w grze: ikony w lewym dolnym rogu areny */
-.umiejetnosci{position:absolute;left:12px;right:82px;bottom:12px;display:flex;flex-wrap:wrap;gap:9px;pointer-events:none}
+.umiejetnosci{position:absolute;left:8px;right:72px;bottom:8px;display:flex;flex-wrap:wrap;gap:7px;pointer-events:none}
 .um{position:relative;width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:rgba(12,14,22,.8);box-shadow:0 -3px 0 0 var(--cien),0 3px 0 0 var(--cien),-3px 0 0 0 var(--cien),3px 0 0 0 var(--cien)}
 .um .ik{width:20px;height:20px;display:block}
 .um-cd{position:absolute;inset:0;background:rgba(12,14,22,.72);transform-origin:center top;transform:scaleY(0)}
 .um b{position:absolute;right:-6px;bottom:-8px;font-family:var(--font-display);font-weight:400;font-size:18px;line-height:1;color:var(--akcent);text-shadow:0 2px 0 var(--cien),2px 0 0 var(--cien),-2px 0 0 var(--cien),0 -2px 0 var(--cien)}
 .um.gotowa{background:rgba(143,227,255,.3)}
-.arena.ma-umiejetnosci .komunikat{bottom:58px}
+.arena.ma-umiejetnosci .komunikat{bottom:50px}
 /* Combo, zdarzenie fali i superatak */
 .combo{position:absolute;left:50%;top:60px;display:flex;align-items:baseline;gap:6px;transform:translateX(-50%);pointer-events:none;white-space:nowrap;text-shadow:0 2px 0 var(--cien),2px 0 0 var(--cien),-2px 0 0 var(--cien),0 -2px 0 var(--cien)}
 .combo b{display:block;font-family:var(--font-display);font-weight:400;font-size:38px;line-height:1;color:var(--akcent)}
@@ -214,7 +236,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 .combo.graj b{animation:combo-pop .24s steps(3,end)}
 @keyframes combo-pop{0%{transform:scale(1.7)}50%{transform:scale(.9)}100%{transform:none}}
 .zdarzenie-fali{position:absolute;left:10px;top:32px;margin:0;font-size:20px;line-height:1;color:var(--akcent);text-shadow:0 2px 0 var(--cien),2px 0 0 var(--cien),-2px 0 0 var(--cien),0 -2px 0 var(--cien);pointer-events:none}
-.super{appearance:none;-webkit-appearance:none;position:absolute;right:14px;bottom:14px;z-index:1;width:56px;height:56px;margin:0;padding:2px 0 0;border:0;border-radius:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(12,14,22,.88);color:var(--papier);cursor:pointer;box-shadow:0 -4px 0 0 var(--cien),0 4px 0 0 var(--cien),-4px 0 0 0 var(--cien),4px 0 0 0 var(--cien)}
+.super{appearance:none;-webkit-appearance:none;position:absolute;right:10px;bottom:10px;z-index:1;width:52px;height:52px;margin:0;padding:2px 0 0;border:0;border-radius:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(12,14,22,.88);color:var(--papier);cursor:pointer;box-shadow:0 -4px 0 0 var(--cien),0 4px 0 0 var(--cien),-4px 0 0 0 var(--cien),4px 0 0 0 var(--cien)}
 .super-pasek{position:absolute;left:0;right:0;bottom:0;height:100%;transform-origin:center bottom;transform:scaleY(0);background:linear-gradient(0deg,#ff5d5d,#ffc83a,#5ad16a,#8fe3ff,#c48bff,#ff5d5d);background-size:100% 200%;opacity:.5}
 .super .ik{position:relative;width:26px;height:26px;display:block;filter:drop-shadow(0 2px 0 var(--cien))}
 .super-napis{position:relative;font-family:var(--font-display);font-size:18px;line-height:1;text-transform:uppercase;text-shadow:0 2px 0 var(--cien),2px 0 0 var(--cien),-2px 0 0 var(--cien)}
@@ -249,7 +271,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
   .etykieta{font-size:24px}
   .menu-stopka{gap:6px;padding:6px 16px 12px}
   .przycisk.glowny{min-height:54px;font-size:36px}
-  .panel{height:clamp(176px,40%,260px)}
+  .panel{height:clamp(140px,32%,230px)}
   .ulep-opis{display:none}
 }
 @media (max-height:620px){
@@ -344,7 +366,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
     <div class="panel">
       <div class="panel-gora">
         <span class="saldo" id="saldo-zlote" title="Złote kostki"><span class="miejsce-zlotej"></span><b id="zloto">0</b><span id="zloto-plus" class="plus"></span></span>
-        <span class="panel-opis">Ulepszenia na tę grę</span>
+        <button id="zwin-panel" class="zwin" type="button" aria-expanded="true" aria-controls="lista-gry"><span class="panel-opis">Ulepszenia na tę grę</span><b id="panel-ile" class="panel-ile" hidden></b><i class="strzalka" aria-hidden="true"></i></button>
       </div>
       <div class="zakladki" id="zakladki-gra"></div>
       <ul id="lista-gry" class="lista lista-gry"></ul>
@@ -395,20 +417,23 @@ const LUFA_Y = -12;              // skąd wylatują pociski (względem środka w
 const PREDKOSC_POCISKU = 150;
 const MAKS_CZASTEK = 700;
 const FALA_FINALOWA = 100;       // cel gry: przetrwać 100 fal i pokonać finałowego bossa
-const FAL_NA_KRAINE = 25;        // co tyle fal kraina płynnie zmienia wygląd (fale lecą dalej)
-const CZAS_ZMIANY_KRAINY = 3.5;  // sekundy: nowa kraina rozlewa się od wieży
-// Krainy: wygląd mapy i to, jak szybko rośnie zdrowie kryształów z każdą falą
-// (w pierwszej krainie szybko, w dalszych wolniej, ale 100. fala i tak jest bardzo trudna)
+const FAL_NA_KRAINE = 20;        // co tyle fal kraina płynnie zmienia wygląd (fale lecą dalej)
+const CZAS_ZMIANY_KRAINY = 4;    // sekundy: nowa kraina rozlewa się od wieży
+// Krainy: wygląd mapy, kolor blasku przy przejściu i pogoda (pyłki, świetliki, żar, śnieg, gwiazdy)
 const KRAINY = [
-  { nazwa: 'Nocna Równina',         tlo: '#1b1f2d', panel: '#283046', wzrost: 1.2,
+  { nazwa: 'Nocna Równina',         tlo: '#1b1f2d', panel: '#283046', blask: '#a3ceff', pogoda: 'pylki',
     pylki: ['#ffa08f', '#a2f2a4', '#a3ceff', '#ffc83a', '#f4ebd3'], ozdoby: [], gestosc: 0 },
-  { nazwa: 'Szmaragdowa Puszcza',   tlo: '#11221a', panel: '#1c3b2a', wzrost: 1.08,
-    pylki: ['#a2f2a4', '#d8ffb0', '#ffe68a', '#5ad16a', '#8fe3ff'], ozdoby: ['#2f8a45', '#3fae58', '#ffe68a'], gestosc: 0.006 },
-  { nazwa: 'Wulkaniczne Pustkowie', tlo: '#251311', panel: '#43201a', wzrost: 1.035,
+  { nazwa: 'Szmaragdowa Puszcza',   tlo: '#11221a', panel: '#1c3b2a', blask: '#a2f2a4', pogoda: 'swietliki',
+    pylki: ['#e6ff8a', '#d8ffb0', '#ffe68a', '#a2f2a4', '#fff3a0'], ozdoby: ['#2f8a45', '#3fae58', '#ffe68a'], gestosc: 0.006 },
+  { nazwa: 'Wulkaniczne Pustkowie', tlo: '#251311', panel: '#43201a', blask: '#ffb05a', pogoda: 'zar',
     pylki: ['#ff9a3c', '#ffc83a', '#ff5d5d', '#ffd08a', '#ff6f3c'], ozdoby: ['#ff6f3c', '#b8571c', '#4a2a24'], gestosc: 0.005 },
-  { nazwa: 'Kryształowa Otchłań',   tlo: '#140f2a', panel: '#29204e', wzrost: 1.025,
+  { nazwa: 'Mroźna Tundra',         tlo: '#1a2b3a', panel: '#30526b', blask: '#dff6ff', pogoda: 'snieg',
+    pylki: ['#ffffff', '#e8f8ff', '#c4f3ff', '#a3ceff', '#ffffff'], ozdoby: ['#ffffff', '#c4f3ff', '#6f9fc4'], gestosc: 0.006 },
+  { nazwa: 'Kryształowa Otchłań',   tlo: '#140f2a', panel: '#29204e', blask: '#d6b8ff', pogoda: 'gwiazdy',
     pylki: ['#d6b8ff', '#8fe3ff', '#ffffff', '#ff6fbf', '#c48bff'], ozdoby: ['#ffffff', '#d6b8ff', '#8fe3ff'], gestosc: 0.004 },
 ];
+// Wzrost zdrowia kryształów z każdą falą (niezależnie od krain): [do której fali, mnożnik na falę]
+const WZROST_ZDROWIA = [[25, 1.2], [50, 1.08], [75, 1.035], [100, 1.025]];
 const WZROST_ATAKU = 0.08;       // z każdą falą atak kryształów rośnie o 8% wartości z 1. fali
 const SZANSA_MINIBOSSA = 0.35;   // szansa, że ostatni kryształ fali będzie minibossem
 const CO_ILE_BOSS = 5;           // co tyle fal ostatni kryształ to boss
@@ -630,6 +655,7 @@ function wczytajKolory() {
   const s = getComputedStyle(document.documentElement);
   for (const n of ['tlo', 'panel', 'cien', 'papier', 'akcent', 'wrog']) K[n] = s.getPropertyValue('--' + n).trim() || '#888888';
 }
+function kolorU32(hex) { const c = hexNaRgb(hex); return new Uint32Array(new Uint8ClampedArray([c[0], c[1], c[2], 255]).buffer)[0]; }
 function hexNaRgb(h) {
   h = h.replace('#', '');
   if (h.length === 3) h = h.split('').map(c => c + c).join('');
@@ -1093,7 +1119,8 @@ class Widok {
     this.przejscie = null;
     return true;
   }
-  // Nowa kraina: jej tło rozlewa się od wieży na boki (z ditheringiem), aż przykryje stare
+  // Nowa kraina: jej tło rozlewa się od wieży na boki. Na granicy idzie falujący, świecący front
+  // w kolorze nowej krainy, a tuż za nim migoczą iskry.
   ustawKraine(k, plynnie) {
     if (k === this.kraina) return;
     const stare = this.tlo;
@@ -1105,22 +1132,33 @@ class Widok {
     const lw = this.lw, lh = this.lh, cx = lw / 2, cy = lh / 2, maxD = Math.hypot(cx, cy) || 1;
     const st = new Uint32Array(stare.getContext('2d').getImageData(0, 0, lw, lh).data.buffer);
     const nw = new Uint32Array(this.tlo.getContext('2d').getImageData(0, 0, lw, lh).data.buffer);
-    const kolej = new Float32Array(lw * lh);
+    const kolej = new Float32Array(lw * lh), szach = new Uint8Array(lw * lh);
     for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) {
-      kolej[y * lw + x] = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / maxD * 0.82 + (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16 * 0.18;
+      const dx = x + 0.5 - cx, dy = y + 0.5 - cy, kat = Math.atan2(dy, dx);
+      kolej[y * lw + x] = Math.hypot(dx, dy) / maxD * 0.8 + (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16 * 0.1 + (Math.sin(kat * 7) + 1) * 0.022;
+      szach[y * lw + x] = (x + y) & 1;
     }
     const c = document.createElement('canvas');
     c.width = lw; c.height = lh;
     const g = c.getContext('2d'), img = g.createImageData(lw, lh);
-    this.przejscie = { t: 0, st, nw, kolej, c, g, img, out: new Uint32Array(img.data.buffer) };
+    this.przejscie = { t: 0, st, nw, kolej, szach, c, g, img, out: new Uint32Array(img.data.buffer), klatka: 0,
+      blask: kolorU32(KRAINY[k].blask), jasny: kolorU32('#ffffff') };
   }
   tloKlatki(dt) {
     const P = this.przejscie;
     if (!P) return this.tlo;
     P.t += dt / CZAS_ZMIANY_KRAINY;
     if (P.t >= 1) { this.przejscie = null; return this.tlo; }
-    const f = P.t * P.t * (3 - 2 * P.t), { st, nw, kolej, out } = P;
-    for (let i = 0; i < out.length; i++) out[i] = kolej[i] < f ? nw[i] : st[i];
+    P.klatka++;
+    // front idzie od -0,05 do 1,08, więc na końcu cała mapa jest już nowa
+    const f = -0.05 + 1.13 * P.t * P.t * (3 - 2 * P.t), { st, nw, kolej, szach, out, blask, jasny } = P, kl = P.klatka * 40503;
+    for (let i = 0; i < out.length; i++) {
+      const d = kolej[i] - f;
+      if (d < 0) out[i] = d > -0.07 && ((Math.imul(i, 2654435761) + kl) >>> 0) % 97 < 5 ? jasny : nw[i]; // iskry tuż za frontem
+      else if (d < 0.012) out[i] = jasny;                    // jasna krawędź
+      else if (d < 0.042) out[i] = szach[i] ? blask : st[i];  // poświata w kolorze nowej krainy
+      else out[i] = st[i];
+    }
     P.g.putImageData(P.img, 0, 0);
     return P.c;
   }
@@ -1164,10 +1202,11 @@ function nowaGra(skorka, lp, pole, opcje = {}) {
 }
 // Zdrowie i atak kryształu na danej fali (atak przed pancerzem wieży)
 const krainaFali = f => Math.max(0, Math.min(KRAINY.length - 1, Math.floor((f - 1) / FAL_NA_KRAINE)));
-const mnozniki = [1]; // zdrowie kryształów na kolejnych falach względem 1. fali (rośnie tak, jak każe kraina)
+const mnozniki = [1]; // zdrowie kryształów na kolejnych falach względem 1. fali
+function wzrostNaFali(f) { for (const [ost, w] of WZROST_ZDROWIA) if (f <= ost) return w; return WZROST_ZDROWIA[WZROST_ZDROWIA.length - 1][1]; }
 function mnoznikZdrowia(f) {
   f = Math.max(1, Math.floor(f));
-  while (mnozniki.length < f) mnozniki.push(mnozniki[mnozniki.length - 1] * KRAINY[krainaFali(mnozniki.length + 1)].wzrost);
+  while (mnozniki.length < f) mnozniki.push(mnozniki[mnozniki.length - 1] * wzrostNaFali(mnozniki.length + 1));
   return mnozniki[f - 1];
 }
 function zdrowieWroga(typ, f) { return KSZTALTY[typ].hp * mnoznikZdrowia(f); }
@@ -1781,6 +1820,7 @@ function aktualizujEfekty(G, dt) {
   G.wstrzas = Math.max(0, G.wstrzas - dt);
   G.alarm = Math.max(0, G.alarm - dt);
   G.blyskEkranu = Math.max(0, G.blyskEkranu - dt);
+  if (!G.blyskEkranu && G.blyskKolor) G.blyskKolor = null;
 }
 function znajdzWroga(G, id) {
   for (const e of G.wrogowie) if (e.id === id && !e.martwy) return e;
@@ -1863,6 +1903,16 @@ function nastepnaFala(G) {
   G.spawnCd = 0;
   G.alarm = 0.7;
   G.pierscienie.push({ x: 0, y: 0, r0: 12, r1: Math.hypot(G.pole.w, G.pole.h) / 2 + 12, t: 1.1, m: 1.1, k: K.akcent, gruby: true });
+  if (krainaFali(G.fala) > krainaFali(G.fala - 1)) { // nowa kraina: błysk w jej kolorze, pierścienie i deszcz iskier z wieży
+    const KR = KRAINY[krainaFali(G.fala)], zas = Math.hypot(G.pole.w, G.pole.h) / 2 + 20;
+    G.blyskEkranu = Math.max(G.blyskEkranu, 0.5); G.blyskKolor = KR.blask;
+    G.wstrzas = Math.max(G.wstrzas, 0.45); G.wstrzasMoc = 2;
+    for (let j = 0; j < 3; j++) G.pierscienie.push({ x: 0, y: 0, r0: 6 + j * 4, r1: zas, t: 1.5 + j * 0.4, m: 1.5 + j * 0.4, k: j === 1 ? K.papier : KR.blask, gruby: j === 0 });
+    for (let i = 0; i < 64; i++) {
+      const a = i / 64 * TAU + Math.random() * 0.1, v = 30 + Math.random() * 95, m = 0.8 + Math.random() * 0.9;
+      dodajCzastke(G, { x: Math.cos(a) * 4, y: Math.sin(a) * 4 - 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, t: m, m, k: KR.pylki[i % KR.pylki.length], k2: KR.blask, s: i % 4 === 0 ? 2 : 1 });
+    }
+  }
   G.zdarzenia.push('fala');
 }
 function krok(G, dt) {
@@ -2124,21 +2174,73 @@ const bujanie = (e, t, tg) => {
 };
 const slady = new WeakMap(); // ostatnie pozycje szybkich kryształów (smuga)
 // Pyłki: drobne, migoczące iskierki unoszące się nad areną
+// Pogoda krainy: pyłki, świetliki, żar, śnieg albo gwiazdy. Po zmianie krainy każdy pyłek przechodzi
+// na nową pogodę dopiero wtedy, gdy znika (gaśnie albo wylatuje za ekran), więc pogoda zmienia się płynnie.
+const POGODA = {
+  pylki:     { ile: 18 },
+  swietliki: { ile: 16 },
+  zar:       { ile: 28, plynie: true },
+  snieg:     { ile: 46, plynie: true },
+  gwiazdy:   { ile: 32 },
+};
+const MAKS_PYLKOW = 46;
+function nowyPylek(p, kr, naKrawedzi) {
+  const P = KRAINY[kr], typ = P.pogoda;
+  p.kr = kr; p.typ = typ; p.ukryty = p.i >= POGODA[typ].ile;
+  p.k = P.pylki[p.i % P.pylki.length];
+  p.x = Math.random(); p.y = Math.random(); p.f = Math.random() * TAU; p.d = 1; p.w = 0;
+  if (typ === 'snieg') { p.v = 0.05 + Math.random() * 0.07; p.w = 0.015 + Math.random() * 0.025; if (naKrawedzi) p.y = -0.02; if (p.i % 5 === 0) p.d = 2; }
+  else if (typ === 'zar') { p.v = 0.04 + Math.random() * 0.08; if (naKrawedzi) p.y = 1.02; if (p.i % 6 === 0) p.d = 2; }
+  else if (typ === 'swietliki') p.v = 0.02 + Math.random() * 0.02;
+  else if (typ === 'gwiazdy') { p.v = 0.003 + Math.random() * 0.004; if (p.i % 6 === 0) p.d = 2; }
+  else p.v = 0.008 + Math.random() * 0.014;
+}
 function rysujPylki(wid, g, t, dt, kolorZd) {
-  const kolory = KRAINY[wid.kraina || 0].pylki;
+  const kr = wid.kraina || 0, lw = wid.lw, lh = wid.lh;
   if (!wid.pylki) {
     wid.pylki = [];
-    for (let i = 0; i < 18; i++) wid.pylki.push({ x: Math.random(), y: Math.random(), v: 0.008 + Math.random() * 0.014, f: Math.random() * TAU, k: kolory[i % kolory.length], i });
+    for (let i = 0; i < MAKS_PYLKOW; i++) { const p = { i }; nowyPylek(p, kr, false); wid.pylki.push(p); }
   }
+  const ruch = ruchOgraniczony ? 0 : dt;
   for (const p of wid.pylki) {
-    if (!ruchOgraniczony) { p.y -= p.v * dt; if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); } }
-    const b = Math.sin(t * 1.7 + p.f);
-    if (b < 0) { p.k = kolory[(p.i || 0) % kolory.length]; continue; } // w nowej krainie pyłek zmienia kolor, gdy akurat nie świeci
-    const x = Math.floor(p.x * wid.lw), y = Math.floor(p.y * wid.lh);
+    const inna = p.kr !== kr;
+    if (p.ukryty) { if (inna) nowyPylek(p, kr, true); if (p.ukryty) continue; }
+    let b = 0, alfa;
+    if (POGODA[p.typ].plynie) { // śnieg spada z wiatrem, żar unosi się i migocze
+      if (p.typ === 'snieg') { p.y += p.v * ruch; p.x += (p.w + Math.sin(t * 1.3 + p.f) * 0.012) * ruch; }
+      else { p.y -= p.v * ruch; p.x += Math.sin(t * 2.2 + p.f) * 0.012 * ruch; }
+      if (p.x > 1.02) p.x -= 1.04; else if (p.x < -0.02) p.x += 1.04;
+      if (p.y > 1.03 || p.y < -0.03) { nowyPylek(p, kr, true); if (p.ukryty) continue; }
+      alfa = p.typ === 'zar' ? (Math.sin(t * 9 + p.f) > 0 ? 0.75 : 0.35) : (p.d > 1 ? 0.45 : 0.62);
+    } else { // pyłki, świetliki i gwiazdy migoczą; zgaszony może zmienić pogodę
+      b = Math.sin(t * (p.typ === 'swietliki' ? 1.1 : p.typ === 'gwiazdy' ? 2.3 : 1.7) + p.f);
+      if (b < 0) { if (inna) nowyPylek(p, kr, false); continue; }
+      if (p.typ === 'swietliki') { p.x += Math.sin(t * 0.7 + p.f) * p.v * ruch; p.y += Math.cos(t * 0.9 + p.f * 1.3) * p.v * ruch; }
+      else if (p.typ === 'gwiazdy') p.x -= p.v * ruch;
+      else p.y -= p.v * ruch;
+      if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); } else if (p.y > 1.02) p.y = -0.02;
+      if (p.x < -0.02) p.x = 1.02; else if (p.x > 1.02) p.x = -0.02;
+      alfa = p.typ === 'swietliki' ? (b > 0.5 ? 0.95 : 0.35) : p.typ === 'gwiazdy' ? 0.2 + b * 0.55 : (b > 0.85 ? 0.6 : 0.28);
+    }
+    const x = Math.floor(p.x * lw), y = Math.floor(p.y * lh);
     g.fillStyle = kolorZd || p.k; // w czasie zdarzenia fali pyłki mają jego kolor
-    g.globalAlpha = (b > 0.85 ? 0.6 : 0.28) * (kolorZd ? 1.4 : 1);
-    g.fillRect(x, y, 1, 1);
-    if (b > 0.93) { g.globalAlpha = 0.25; g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); }
+    g.globalAlpha = Math.min(1, alfa * (kolorZd ? 1.4 : 1));
+    g.fillRect(x, y, p.d, p.d);
+    if (p.typ === 'swietliki' && b > 0.5) { g.globalAlpha = 0.16; g.fillRect(x - 1, y - 1, 3, 3); }
+    else if (b > 0.93) { g.globalAlpha = 0.25; g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); }
+  }
+  if (KRAINY[kr].pogoda === 'gwiazdy' && !ruchOgraniczony) { // spadające gwiazdy w Kryształowej Otchłani
+    if (!wid.meteorTla && Math.random() < dt * 0.12) wid.meteorTla = { x: lw * (0.3 + Math.random() * 0.7), y: Math.random() * lh * 0.4, vx: -(70 + Math.random() * 50), vy: 35 + Math.random() * 25, t: 0.7 };
+    const m = wid.meteorTla;
+    if (m) {
+      m.x += m.vx * dt; m.y += m.vy * dt; m.t -= dt;
+      for (let j = 0; j < 6; j++) {
+        g.globalAlpha = (1 - j / 6) * 0.8 * Math.min(1, m.t * 3);
+        g.fillStyle = j ? '#d6b8ff' : '#ffffff';
+        g.fillRect(Math.round(m.x - m.vx * j * 0.012), Math.round(m.y - m.vy * j * 0.012), 1, 1);
+      }
+      if (m.t <= 0) wid.meteorTla = null;
+    }
   }
   g.globalAlpha = 1;
 }
@@ -2506,7 +2608,7 @@ function rysujScene(wid, G, t) {
   }
   if (G.blyskEkranu > 0) { // biały błysk całego ekranu po pokonaniu bossa
     g.globalAlpha = Math.min(ruchOgraniczony ? 0.25 : 0.75, G.blyskEkranu * 2.4);
-    g.fillStyle = '#ffffff';
+    g.fillStyle = G.blyskKolor || '#ffffff'; // przy nowej krainie błysk ma jej kolor
     g.fillRect(0, 0, lw, lh);
     g.globalAlpha = 1;
   }
@@ -2843,7 +2945,7 @@ function wczytajGre(g, zakladka, zZapisu) {
     G.przerwa = 0;
   }
   if (typeof zakladka === 'string' && KATEGORIE_GRA.some(k => k.id === zakladka)) zakladkaGra = zakladka;
-  hud.fala = hud.zycie = hud.max = hud.postep = hud.zostalo = hud.wFali = hud.statyFala = hud.combo = hud.super = -1;
+  hud.kraina = hud.fala = hud.zycie = hud.max = hud.postep = hud.zostalo = hud.wFali = hud.statyFala = hud.combo = hud.super = -1;
   hud.boss = hud.zdarzenie = '#';
   akumulator = 0;
   umKlucz = '';
@@ -3032,7 +3134,7 @@ function budujUI() {
     'hud-fala', 'hud-zycie', 'hud-pasek', 'hud-pasek-ramka', 'pauza', 'baner', 'baner-duzy', 'baner-maly', 'nakl-pauza', 'nakl-koniec',
     'wznow', 'poddaj', 'pauza-opis', 'arena', 'umiejetnosci', 'nakl-bonus', 'karty-bonus', 'bonus-pod',
     'plansza', 'combo', 'combo-n', 'zdarzenie-fali', 'super', 'super-pasek',
-    'osiagniecia', 'osi-znaczek', 'wroc-osi', 'osi-kostki', 'saldo-osi', 'staty-gracza', 'lista-osi', 'w-combo', 'w-osi', 'w-fala', 'w-zabite', 'w-kostki', 'w-sklad', 'w-rekord', 'do-menu', 't-koniec', 'okno-koniec']) el[id] = $(id);
+    'zwin-panel', 'panel-ile', 'osiagniecia', 'osi-znaczek', 'wroc-osi', 'osi-kostki', 'saldo-osi', 'staty-gracza', 'lista-osi', 'w-combo', 'w-osi', 'w-fala', 'w-zabite', 'w-kostki', 'w-sklad', 'w-rekord', 'do-menu', 't-koniec', 'okno-koniec']) el[id] = $(id);
   el.ekrany = { menu: $('ekran-menu'), ulepszenia: $('ekran-ulepszenia'), osiagniecia: $('ekran-osiagniecia'), gra: $('ekran-gra') };
   document.querySelectorAll('.miejsce-teczowej').forEach(m => { m.outerHTML = svgKostka('teczowa'); });
   document.querySelectorAll('.miejsce-zlotej').forEach(m => { m.outerHTML = svgKostka('zlota'); });
@@ -3081,6 +3183,18 @@ function budujUI() {
 
   // ulepszenia na bieżącą grę
   zakladkiGra = zrobZakladki(el['zakladki-gra'], KATEGORIE_GRA, id => { zakladkaGra = id; Dzwiek.wlacz(); Dzwiek.graj('klik'); odswiezPanel(true); el['lista-gry'].scrollTop = 0; });
+  // Panel ulepszeń w grze można zwinąć, żeby widzieć więcej mapy (wybór zostaje zapamiętany)
+  el.panel = el['zwin-panel'].closest('.panel');
+  const zwinPanel = z => {
+    el.panel.classList.toggle('zwiniety', z);
+    el['zwin-panel'].setAttribute('aria-expanded', String(!z));
+    el['zwin-panel'].setAttribute('aria-label', z ? 'Rozwiń ulepszenia na tę grę' : 'Zwiń ulepszenia na tę grę');
+    try { localStorage.setItem('kanciasta-wieza.panel', z ? '1' : '0'); } catch (e) { /* bez zapisu */ }
+  };
+  let zwiniety = false;
+  try { zwiniety = localStorage.getItem('kanciasta-wieza.panel') === '1'; } catch (e) { /* bez zapisu */ }
+  zwinPanel(zwiniety);
+  el['zwin-panel'].addEventListener('click', () => { Dzwiek.wlacz(); Dzwiek.graj('klik'); zwinPanel(!el.panel.classList.contains('zwiniety')); });
   for (const u of ULEPSZENIA) {
     if (!u.gra) continue;
     const w = zrobWiersz(svgIkona(u.ikona), u.nazwa, '');
@@ -3307,6 +3421,14 @@ function odswiezPanel(wymus) {
   if (!wymus && klucz === panelKlucz) return;
   panelKlucz = klucz;
   el.zloto.textContent = krotko(zl);
+  let stac = 0; // ile ulepszeń na tę grę stać gracza teraz (znaczek przy zwijaniu panelu)
+  for (const u of ULEPSZENIA) {
+    if (!u.gra) continue;
+    const lg = G.lg[u.id] || 0;
+    if (lg < u.gra.max && wartosc(u, G.lp[u.id] || 0, lg) < u.limit && zl >= koszt(u.gra, lg)) stac++;
+  }
+  el['panel-ile'].textContent = stac;
+  el['panel-ile'].hidden = !stac || !!G.koniec;
   zaznaczZakladke(zakladkiGra, zakladkaGra);
   for (const u of ULEPSZENIA) {
     const w = wierszeGra[u.id];
@@ -3396,12 +3518,13 @@ function zmienTempo() {
 }
 
 /* ================= Przebieg gry ================= */
-const hud = { fala: -1, zycie: -1, max: -1, postep: -1, zostalo: -1, wFali: -1, statyFala: -1, boss: '#', combo: -1, super: -1, zdarzenie: '#' };
+const hud = { kraina: -1, fala: -1, zycie: -1, max: -1, postep: -1, zostalo: -1, wFali: -1, statyFala: -1, boss: '#', combo: -1, super: -1, zdarzenie: '#' };
 function pokazBaner(duzy, maly, wariant) {
   el['baner-duzy'].textContent = duzy;
   el['baner-maly'].textContent = maly || '';
   el['baner-maly'].hidden = !maly;
   el.baner.classList.toggle('czerwony', wariant === 'czerwony');
+  el.baner.classList.toggle('kraina', wariant === 'kraina');
   el.baner.classList.toggle('dlugi', duzy.length > 9);
   el.baner.classList.toggle('bardzo-dlugi', duzy.length > 15);
   restartAnimacji(el.baner, 'graj');
@@ -3418,7 +3541,7 @@ function startGry() {
   el['nakl-koniec'].hidden = true;
   el['nakl-bonus'].hidden = true;
   wybieranie = false; umKlucz = '';
-  hud.fala = hud.zycie = hud.max = hud.postep = hud.zostalo = hud.wFali = hud.statyFala = hud.combo = hud.super = -1;
+  hud.kraina = hud.fala = hud.zycie = hud.max = hud.postep = hud.zostalo = hud.wFali = hud.statyFala = hud.combo = hud.super = -1;
   hud.boss = hud.zdarzenie = '#';
   akumulator = 0;
   zakladkaGra = 'atak';
@@ -3502,7 +3625,8 @@ function obsluzZdarzenia() {
     if (z === 'fala') {
       const ZF = ZDARZENIA_FAL[G.zdarzenieFali], k = krainaFali(G.fala);
       if (k > krainaFali(G.fala - 1)) { // nowa kraina: wygląd mapy płynnie się zmienia, fale lecą dalej
-        pokazBaner('Kraina ' + (k + 1), KRAINY[k].nazwa);
+        el.baner.style.setProperty('--blask', KRAINY[k].blask);
+        pokazBaner('Kraina ' + (k + 1), KRAINY[k].nazwa, 'kraina');
         Dzwiek.graj('kraina');
       } else if (G.fala === FALA_FINALOWA) {
         pokazBaner('Fala ' + G.fala, 'Finał: ' + BOSSY.pryzmat.nazwa, 'czerwony');
@@ -3549,7 +3673,17 @@ function obsluzZdarzenia() {
   }
   G.zdarzenia.length = 0;
 }
+// Interfejs gry lekko przyjmuje barwy krainy: pasek u góry, panel ulepszeń i okna (płynnie, przez 4 s)
+function ustawBarwyKrainy(k, plynnie) {
+  const s = el.ekrany.gra, P = KRAINY[k];
+  if (!plynnie) s.classList.add('bez-przejsc');
+  s.style.setProperty('--panel', k ? mieszaj(K.panel, P.panel, 0.55) : K.panel);
+  s.style.setProperty('--tlo', k ? mieszaj(K.tlo, P.tlo, 0.55) : K.tlo);
+  if (!plynnie) { void s.offsetWidth; s.classList.remove('bez-przejsc'); }
+}
 function aktualizujHud() {
+  const kr = krainaFali(G.fala);
+  if (hud.kraina !== kr) { ustawBarwyKrainy(kr, hud.kraina >= 0 && !G.demo); hud.kraina = kr; }
   if (hud.fala !== G.fala) { hud.fala = G.fala; el['hud-fala'].textContent = 'Fala ' + G.fala; }
   if (hud.statyFala !== G.fala) { // zdrowie i atak podstawowego kryształu (kółka) na tej fali
     hud.statyFala = G.fala;
@@ -3788,7 +3922,9 @@ window.__wieza = {
     }
     return { fala: g.fala, wygrana: !!g.zwyciestwo, zabite: g.zabite, czas: Math.round(s), teczowe: nagrodaTeczowa(g), lg: Object.values(g.lg).reduce((a, b) => a + b, 0), bossy: g.pokonaneBossy, um: Object.values(g.um).reduce((a, b) => a + b, 0) };
   },
-  ustawWzrost(tab) { tab.forEach((w, i) => { if (KRAINY[i]) KRAINY[i].wzrost = w; }); mnozniki.length = 1; },
+  ustawWzrost(tab) { tab.forEach((w, i) => { if (WZROST_ZDROWIA[i]) WZROST_ZDROWIA[i][1] = w; }); mnozniki.length = 1; },
+  // profil gracza do symulacji: wszystkie ulepszenia na stałe na poziomie l (nie wyżej niż ich maksimum)
+  profil(l) { const o = {}; for (const u of ULEPSZENIA) if (u.stale) o[u.id] = Math.min(l, u.stale.max); return o; },
 };
 
 const hot = window.claude && window.claude.hot;
