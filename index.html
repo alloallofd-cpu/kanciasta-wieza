@@ -120,6 +120,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 /* Gra */
 .hud{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;background:var(--panel);box-shadow:0 4px 0 0 var(--cien)}
 .fala{font-family:var(--font-display);font-size:32px;line-height:1;padding-top:3px;text-transform:uppercase;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fala-z{font-size:.56em;opacity:.55;margin-left:1px}
 .zycie{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
 .pasek{position:relative;flex:1;min-width:40px;height:18px;background:var(--cien)}
 .pasek i{position:absolute;left:3px;top:3px;bottom:3px;width:0;background:var(--wrog)}
@@ -322,7 +323,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 
   <section id="ekran-gra" class="ekran" aria-label="Gra">
     <header class="hud">
-      <span id="hud-fala" class="fala">Fala 1</span>
+      <span class="fala"><span id="hud-fala">Fala 1</span><small class="fala-z">/100</small></span>
       <div class="zycie" aria-label="Życie wieży"><span class="pasek" id="hud-pasek-ramka"><i id="hud-pasek"></i></span><b id="hud-zycie">100</b></div>
       <button id="tempo" class="przycisk tempo" type="button">×1</button>
       <button id="pauza" class="przycisk kwadrat" type="button" aria-label="Pauza">II</button>
@@ -364,7 +365,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
       </div>
     </div>
     <div id="nakl-koniec" class="nakladka" hidden>
-      <div class="okno przegrana px" role="dialog" aria-labelledby="t-koniec">
+      <div id="okno-koniec" class="okno przegrana px" role="dialog" aria-labelledby="t-koniec">
         <h2 id="t-koniec">Przegrana</h2>
         <dl class="wynik">
           <dt>Fala</dt><dd id="w-fala">1</dd>
@@ -393,7 +394,21 @@ const PROMIEN_WIEZY = 9;         // w pikselach areny
 const LUFA_Y = -12;              // skąd wylatują pociski (względem środka wieży)
 const PREDKOSC_POCISKU = 150;
 const MAKS_CZASTEK = 700;
-const WZROST_ZDROWIA = 1.2;      // z każdą falą kryształy mają o 20% więcej zdrowia
+const FALA_FINALOWA = 100;       // cel gry: przetrwać 100 fal i pokonać finałowego bossa
+const FAL_NA_KRAINE = 25;        // co tyle fal kraina płynnie zmienia wygląd (fale lecą dalej)
+const CZAS_ZMIANY_KRAINY = 3.5;  // sekundy: nowa kraina rozlewa się od wieży
+// Krainy: wygląd mapy i to, jak szybko rośnie zdrowie kryształów z każdą falą
+// (w pierwszej krainie szybko, w dalszych wolniej, ale 100. fala i tak jest bardzo trudna)
+const KRAINY = [
+  { nazwa: 'Nocna Równina',         tlo: '#1b1f2d', panel: '#283046', wzrost: 1.2,
+    pylki: ['#ffa08f', '#a2f2a4', '#a3ceff', '#ffc83a', '#f4ebd3'], ozdoby: [], gestosc: 0 },
+  { nazwa: 'Szmaragdowa Puszcza',   tlo: '#11221a', panel: '#1c3b2a', wzrost: 1.08,
+    pylki: ['#a2f2a4', '#d8ffb0', '#ffe68a', '#5ad16a', '#8fe3ff'], ozdoby: ['#2f8a45', '#3fae58', '#ffe68a'], gestosc: 0.006 },
+  { nazwa: 'Wulkaniczne Pustkowie', tlo: '#251311', panel: '#43201a', wzrost: 1.035,
+    pylki: ['#ff9a3c', '#ffc83a', '#ff5d5d', '#ffd08a', '#ff6f3c'], ozdoby: ['#ff6f3c', '#b8571c', '#4a2a24'], gestosc: 0.005 },
+  { nazwa: 'Kryształowa Otchłań',   tlo: '#140f2a', panel: '#29204e', wzrost: 1.025,
+    pylki: ['#d6b8ff', '#8fe3ff', '#ffffff', '#ff6fbf', '#c48bff'], ozdoby: ['#ffffff', '#d6b8ff', '#8fe3ff'], gestosc: 0.004 },
+];
 const WZROST_ATAKU = 0.08;       // z każdą falą atak kryształów rośnie o 8% wartości z 1. fali
 const SZANSA_MINIBOSSA = 0.35;   // szansa, że ostatni kryształ fali będzie minibossem
 const CO_ILE_BOSS = 5;           // co tyle fal ostatni kryształ to boss
@@ -404,18 +419,27 @@ const RODZAJE = {
   mini: { hp: 8, v: 0.75, dmg: 2, zloto: 5, r: 7 },
   boss: { hp: 30, dmg: 0.7, zloto: 20, r: 11 },
 };
+// przyzywa: co tyle sekund wypuszcza dwa małe kryształy; plyty: pancerz, który odrasta co „odnowa” sekund
 const BOSSY = {
-  kolo:    { nazwa: 'Rubinowy Kolos', cd: 1.8, seria: 1, dmg: 1 },
-  trojkat: { nazwa: 'Szmaragdowy Grot', cd: 2.6, seria: 3, dmg: 0.45 },
-  kwadrat: { nazwa: 'Szafirowy Blok', cd: 3.2, seria: 1, dmg: 1.9 },
+  kolo:       { nazwa: 'Rubinowy Kolos', cd: 1.8, seria: 1, dmg: 1 },
+  trojkat:    { nazwa: 'Szmaragdowy Grot', cd: 2.6, seria: 3, dmg: 0.45 },
+  szesciokat: { nazwa: 'Ametystowa Królowa', cd: 3, seria: 2, dmg: 0.55, przyzywa: 5 },
+  kwadrat:    { nazwa: 'Szafirowy Blok', cd: 3.2, seria: 1, dmg: 1.9 },
+  romb:       { nazwa: 'Srebrny Bastion', cd: 2.4, seria: 2, dmg: 0.7, plyty: 5, odnowa: 1.5 },
+  pryzmat:    { nazwa: 'Tęczowy Pryzmat', cd: 2, seria: 3, dmg: 0.6, przyzywa: 6, plyty: 4, odnowa: 2.5 }, // finałowy boss 100. fali
 };
-const KOLEJNOSC_BOSSOW = ['kolo', 'trojkat', 'kwadrat'];
+const KOLEJNOSC_BOSSOW = ['kolo', 'trojkat', 'szesciokat', 'kwadrat', 'romb'];
+const MN_FINALOWY = 5;            // finałowy boss ma tyle razy więcej zdrowia niż zwykły boss
+const MAKS_SLUG = 8;              // tyle przywołanych kryształów boss może mieć naraz
 const ROZMIARY = { zwykly: 9, mini: 15, boss: 23 };
-const PODSTAWOWE = ['kolo', 'trojkat', 'kwadrat']; // tylko one bywają minibossem i bossem
+const ROZMIAR_FINALOWEGO = 29;
+const PODSTAWOWE = ['kolo', 'trojkat', 'kwadrat']; // tylko one bywają minibossem
 // Nowe kryształy z dalszych fal
 const PANCERZ_PLYTY = 3;          // Pancerny: tyle zwykłych trafień zatrzymuje jego pancerz
 const MEDYK_CD = 2.5, MEDYK_ZASIEG = 30, MEDYK_LECZENIE = 0.25;
 const ZLOTY_SZANSA = 0.3, ZLOTY_OD_FALI = 3, ZLOTY_CZAS = 10;
+const STRZELEC_DYSTANS = 46, STRZELEC_CD = 2.4, STRZELEC_OD_FALI = 9; // Strzelec staje i strzela w wieżę
+const OSLONA_ZASIEG = 22, OSLONA_MN = 0.5, OSLONA_OD_FALI = 12;       // Tarczownik: kryształy obok dostają o połowę mniej obrażeń
 // Combo, superatak i zdarzenia fal
 const COMBO_OKNO = 1.6;           // tyle sekund między zniszczeniami, żeby seria trwała
 const SUPER_MAKS = 40;            // tyle zniszczonych kryształów ładuje superatak
@@ -451,6 +475,9 @@ const KSZTALTY = {
   szesciokat: { kolor: '#a66bff', jasny: '#d6b8ff', ciemny: '#5c33a8', hp: 4,   v: 9,  dmg: 9.6, r: 5 }, // Matka (od 6. fali)
   plus:       { kolor: '#ff6fbf', jasny: '#ffbfe3', ciemny: '#b2347c', hp: 2.5, v: 12, dmg: 4.8, r: 4 }, // Medyk (od 7. fali)
   zloty:      { kolor: '#ffc83a', jasny: '#ffe68a', ciemny: '#c98a1c', hp: 3,   v: 30, dmg: 0,  r: 4 }, // Złoty, ucieka
+  gwiazda:    { kolor: '#ff9a3c', jasny: '#ffd08a', ciemny: '#b8571c', hp: 1.5, v: 15, dmg: 3.2, r: 4 }, // Strzelec (od 9. fali)
+  oslona:     { kolor: '#38d6c0', jasny: '#a8fff0', ciemny: '#1f8a7c', hp: 3,   v: 11, dmg: 7,  r: 5 }, // Tarczownik (od 12. fali)
+  pryzmat:    { kolor: '#ff6fbf', jasny: '#ffd6f0', ciemny: '#6a2fa8', hp: 1,   v: 6,  dmg: 1,  r: 14 }, // Tęczowy Pryzmat: finałowy boss
 };
 
 /* ================= Ulepszenia =================
@@ -533,6 +560,8 @@ const PIORUN_CD = [8, 6.5, 5];
 const UDERZENIE_CD = [12, 10, 8];
 const SALWA_ILE = [6, 8, 10], SALWA_CD = [10, 10, 10];
 const TARCZA_CD = [15, 12, 9];
+const OGIEN_PROC = [40, 70, 100], OGIEN_CZAS = 3;
+const CZAS_CD = [18, 15, 12], CZAS_TRWA = [1.5, 2, 2.5];
 const odmiana = (n, jeden, kilka, wiele) => {
   const a = n % 100, b = n % 10;
   if (n === 1) return jeden;
@@ -568,6 +597,12 @@ const UMIEJETNOSCI = [
   { id: 'tarcza', nazwa: 'Bańka ochronna', ikona: 'babel', cd: TARCZA_CD,
     typ: l => 'Co ' + TARCZA_CD[l - 1] + ' s',
     opis: () => 'Wieża dostaje bańkę, która zatrzymuje następne uderzenie w wieżę.' },
+  { id: 'ogien', nazwa: 'Podpalenie', ikona: 'ogien',
+    typ: () => 'Pasywna',
+    opis: l => 'Trafiony kryształ płonie przez ' + OGIEN_CZAS + ' sekundy i co sekundę traci ' + OGIEN_PROC[l - 1] + '% obrażeń wieży.' },
+  { id: 'czas', nazwa: 'Stop czasu', ikona: 'czas', cd: CZAS_CD,
+    typ: l => 'Co ' + CZAS_CD[l - 1] + ' s',
+    opis: l => 'Wszystkie kryształy i ich pociski stają na ' + liczbaPL(CZAS_TRWA[l - 1]) + ' s. Bossowie stają na połowę tego czasu.' },
 ];
 const UM = Object.fromEntries(UMIEJETNOSCI.map(u => [u.id, u]));
 // Gdy wszystkie umiejętności są na najwyższym poziomie, bonus daje złoto
@@ -765,16 +800,27 @@ function pikselKsztaltu(typ, n = 9) {
       return dy < 0 ? (dx <= 0 ? d.jasny : d.kolor) : (dx < 0 ? d.kolor : ciemniej);
     } };
   }
-  if (typ === 'szesciokat') { // Matka: szeroki sześciokąt z trzema młodymi trójkątami w środku
-    const w = n + 2, sx = (w - 1) / 2, pol = dy => Math.min(sx, sx + 1 - Math.abs(dy));
+  if (typ === 'szesciokat') { // Matka: szeroki sześciokąt z trzema młodymi trójkątami w środku (duży: Królowa z taflą)
+    const w = n + 2, sx = (w - 1) / 2;
+    const pol = duzy ? (dy => Math.round(sx - (sx / 2) * Math.abs(dy) / c)) : (dy => Math.min(sx, sx + 1 - Math.abs(dy)));
     const jasniej = mieszaj(d.kolor, d.jasny, 0.35), ciemniej = mieszaj(d.kolor, d.ciemny, 0.35), mlode = KSZTALTY.trojkat.jasny;
+    const blask = mieszaj(d.jasny, '#ffffff', 0.4), c2 = Math.round(c / 2), polW = dy => Math.round((sx - (sx / 2) * Math.abs(dy) / c2) / 2);
     return { w, h: n, f: (x, y) => {
       const dx = x - sx, dy = y - c, h = pol(dy);
       if (Math.abs(dx) > h) return null;
       if (Math.abs(dx) === h) return dx < 0 ? d.jasny : d.ciemny;
       if (y === 0) return d.jasny;
       if (y === n - 1) return d.ciemny;
-      if ((dy === -1 && dx === 0) || (dy === 1 && Math.abs(dx) === 2)) return mlode;
+      if (duzy && Math.abs(dy) <= c2) { // wewnętrzna tafla z trzema młodymi trójkątami
+        const hw = polW(dy);
+        if (Math.abs(dx) === hw || Math.abs(dy) === c2 && Math.abs(dx) <= hw) return dy < 0 || dx < 0 ? blask : d.ciemny;
+        if (Math.abs(dx) < hw) {
+          const m = (ox, oy) => { const yy = dy - oy; return yy >= -1 && yy <= 1 && Math.abs(dx - ox) <= yy + 1; };
+          if (m(0, -2) || m(-3, 2) || m(3, 2)) return mlode;
+          return jasniej;
+        }
+      }
+      if (!duzy && ((dy === -1 && dx === 0) || (dy === 1 && Math.abs(dx) === 2))) return mlode;
       return dy < 0 ? jasniej : dy > 0 ? ciemniej : d.kolor;
     } };
   }
@@ -795,6 +841,50 @@ function pikselKsztaltu(typ, n = 9) {
       if (x === 3 && y === 2) return '#ffffff';
       const z = KOSTKA_MAPA[y] && KOSTKA_MAPA[y][x];
       return z === 'T' ? d.jasny : z === 'L' ? d.kolor : z === 'R' ? d.ciemny : null;
+    } };
+  }
+  if (typ === 'gwiazda') { // Strzelec: czteroramienna gwiazda z białym środkiem
+    const blask = mieszaj(d.jasny, '#ffffff', 0.5);
+    const jest = (x, y) => {
+      if (x < 0 || y < 0 || x >= n || y >= n) return false;
+      const ax = Math.abs(x - c), ay = Math.abs(y - c);
+      return Math.min(ax, ay) <= (c - Math.max(ax, ay)) * 0.4 + 0.25;
+    };
+    return { w: n, h: n, f: (x, y) => {
+      if (!jest(x, y)) return null;
+      if (x === c && y === c) return '#ffffff';
+      if (Math.abs(x - c) + Math.abs(y - c) === 1) return blask;
+      if (!jest(x, y - 1) || !jest(x - 1, y)) return d.jasny;
+      if (!jest(x, y + 1) || !jest(x + 1, y)) return d.ciemny;
+      return d.kolor;
+    } };
+  }
+  if (typ === 'oslona') { // Tarczownik: tarcza herbowa z jasnym krzyżem
+    const h = n + 1, pol0 = Math.floor(h / 2), blask = mieszaj(d.jasny, '#ffffff', 0.45), jasniej = mieszaj(d.kolor, d.jasny, 0.25);
+    const pol = y => y < pol0 ? c : Math.round(c * (h - 1 - y) / (h - pol0));
+    const jest = (x, y) => y >= 0 && y < h && x >= 0 && x < n && Math.abs(x - c) <= pol(y);
+    return { w: n, h, f: (x, y) => {
+      if (!jest(x, y)) return null;
+      const dx = x - c;
+      if ((dx === 0 && y >= 2 && y <= h - 3) || (y === 3 && Math.abs(dx) <= 2)) return blask;
+      if (y === 0 || !jest(x - 1, y)) return d.jasny;
+      if (!jest(x + 1, y) || !jest(x, y + 1)) return d.ciemny;
+      return dx < 0 ? jasniej : d.kolor;
+    } };
+  }
+  if (typ === 'pryzmat') { // finałowy boss: ośmiokątny tęczowy klejnot z białą taflą
+    const T = ['#ff5d5d', '#ff9a3c', '#ffc83a', '#5ad16a', '#8fe3ff', '#4ea2ff', '#c48bff', '#ff6fbf'];
+    const jasne = T.map(k => mieszaj(k, '#ffffff', 0.3)), ciemne = T.map(k => mieszaj(k, d.ciemny, 0.25));
+    const skos = c * 1.42, tafla = c * 0.4;
+    const jest = (x, y) => { const ax = Math.abs(x - c), ay = Math.abs(y - c); return ax <= c && ay <= c && ax + ay <= skos; };
+    return { w: n, h: n, f: (x, y) => {
+      if (!jest(x, y)) return null;
+      const dx = x - c, dy = y - c;
+      if (!jest(x - 1, y) || !jest(x, y - 1)) return '#ffffff';
+      if (!jest(x + 1, y) || !jest(x, y + 1)) return d.ciemny;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) <= tafla) return dx + dy < 0 ? '#ffffff' : d.jasny;
+      const sektor = Math.floor(((Math.atan2(dy, dx) + Math.PI) / TAU) * 8 + 0.5) % 8;
+      return dx + dy < 0 ? jasne[sektor] : dx + dy > 0 ? ciemne[sektor] : T[sektor];
     } };
   }
   const w0 = Math.round(n * 0.28), w1 = n - 1 - w0;
@@ -894,14 +984,16 @@ function budujSprity() {
   }
   for (const typ of Object.keys(KSZTALTY)) {
     SPRITY.wrogowie[typ] = {};
-    for (const [rodzaj, n] of Object.entries(ROZMIARY)) {
-      if (rodzaj !== 'zwykly' && !PODSTAWOWE.includes(typ)) continue;
+    for (const [rodzaj, n0] of Object.entries(ROZMIARY)) {
+      if (rodzaj === 'mini' && !PODSTAWOWE.includes(typ)) continue;
+      if (rodzaj === 'boss' && !BOSSY[typ]) continue;
+      const n = rodzaj === 'boss' && typ === 'pryzmat' ? ROZMIAR_FINALOWEGO : n0;
       const p = pikselKsztaltu(typ, n), sp = zrobSprite(p.w, p.h, p.f, K.cien);
       SPRITY.wrogowie[typ][rodzaj] = {
         sp, bialy: zrobBialy(sp), mroz: zrobBialy(sp, KOLOR_LODU), przekatne: przekatneSprite(sp),
         poswiata: zrobPoswiate(sp, KSZTALTY[typ].jasny, rodzaj === 'boss' ? 8 : rodzaj === 'mini' ? 5 : 3),
         pekniecia: zrobPekniecia(sp, typ.length * 7919 + n * 104729),
-        tecza: rodzaj === 'zwykly' ? KOLORY_TECZY.map(k => zrobPoswiate(sp, k, 4)) : null, // poświata lśniącego kryształu
+        tecza: rodzaj === 'zwykly' || typ === 'pryzmat' ? KOLORY_TECZY.map(k => zrobPoswiate(sp, k, rodzaj === 'boss' ? 8 : 4)) : null, // tęczowa poświata (lśniący kryształ, finałowy boss)
       };
     }
   }
@@ -939,14 +1031,16 @@ function rysujTekstPx(g, tekst, x, y, kolor, cien, skala = 1) {
 
 // Tło areny: ditheringowa poświata wokół wieży i kropki siatki
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-function zrobTlo(lw, lh, podest) {
+function zrobTlo(lw, lh, podest, kraina) {
+  const P = KRAINY[kraina || 0];
   const c = document.createElement('canvas');
   c.width = lw; c.height = lh;
   const g = c.getContext('2d');
   const img = g.createImageData(lw, lh), p = img.data;
-  const a = hexNaRgb(K.tlo), b = hexNaRgb(K.panel), kropka = hexNaRgb(mieszaj(K.panel, K.papier, 0.14)), ciemno = hexNaRgb(mieszaj(K.tlo, K.cien, 0.55));
-  const kamien = hexNaRgb(mieszaj(K.panel, K.papier, 0.1)), kamienC = hexNaRgb(mieszaj(K.panel, K.cien, 0.5)), kamienJ = hexNaRgb(mieszaj(K.panel, K.papier, 0.28));
-  const okruchy = [KSZTALTY.kolo.ciemny, KSZTALTY.trojkat.ciemny, KSZTALTY.kwadrat.ciemny, KSZTALTY.szesciokat.ciemny].map(k => hexNaRgb(mieszaj(k, K.tlo, 0.6)));
+  const a = hexNaRgb(P.tlo), b = hexNaRgb(P.panel), kropka = hexNaRgb(mieszaj(P.panel, K.papier, 0.14)), ciemno = hexNaRgb(mieszaj(P.tlo, K.cien, 0.55));
+  const kamien = hexNaRgb(mieszaj(P.panel, K.papier, 0.1)), kamienC = hexNaRgb(mieszaj(P.panel, K.cien, 0.5)), kamienJ = hexNaRgb(mieszaj(P.panel, K.papier, 0.28));
+  const okruchy = [KSZTALTY.kolo.ciemny, KSZTALTY.trojkat.ciemny, KSZTALTY.kwadrat.ciemny, KSZTALTY.szesciokat.ciemny].map(k => hexNaRgb(mieszaj(k, P.tlo, 0.6)));
+  const ozdoby = P.ozdoby.map(k => hexNaRgb(mieszaj(k, P.tlo, 0.45))); // trawa, żar albo gwiazdy, zależnie od krainy
   const cx = Math.floor(lw / 2), cy = Math.floor(lh / 2), maxD = Math.hypot(lw / 2, lh / 2) || 1;
   for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) {
     const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / maxD;
@@ -957,6 +1051,7 @@ function zrobTlo(lw, lh, podest) {
     if ((x - cx) % 10 === 0 && (y - cy) % 10 === 0) k = kropka;
     const h = ((Math.imul(x * 73856093 ^ y * 19349663, 0x5bd1e995) >>> 0) % 1000) / 1000;
     if (h < 0.0009) k = okruchy[(x + y) % okruchy.length]; // okruchy dawnych kryształów
+    else if (h < 0.001 + P.gestosc) k = ozdoby[(x * 3 + y) % ozdoby.length];
     if (podest) { // kamienny podest pod wieżą
       const ex = (x + 0.5 - cx) / 18, ey = (y + 0.5 - cy - 15) / 6.5, e = ex * ex + ey * ey;
       if (e <= 1) k = e > 0.74 ? (ey < 0 ? kamienJ : kamienC) : Math.abs(e - 0.36) < 0.07 ? kamienJ : kamien;
@@ -974,6 +1069,7 @@ class Widok {
     this.canvas = canvas; this.ctx = canvas.getContext('2d');
     this.low = document.createElement('canvas'); this.lctx = this.low.getContext('2d');
     this.cel = cel; this.lw = 0; this.lh = 0; this.s = 1; this.tlo = null; this.klucz = '';
+    this.kraina = 0; this.przejscie = null; this.gra = null;
   }
   dopasuj() {
     const box = this.canvas.parentElement;
@@ -993,8 +1089,40 @@ class Widok {
     this.canvas.style.height = (lh * s / dpr) + 'px';
     this.canvas.style.left = (-Math.floor((lw * s - dw) / 2) / dpr) + 'px';
     this.canvas.style.top = (-Math.floor((lh * s - dh) / 2) / dpr) + 'px';
-    this.tlo = zrobTlo(lw, lh, this.cel >= 150);
+    this.tlo = zrobTlo(lw, lh, this.cel >= 150, this.kraina);
+    this.przejscie = null;
     return true;
+  }
+  // Nowa kraina: jej tło rozlewa się od wieży na boki (z ditheringiem), aż przykryje stare
+  ustawKraine(k, plynnie) {
+    if (k === this.kraina) return;
+    const stare = this.tlo;
+    this.kraina = k;
+    this.przejscie = null;
+    if (!this.lw || !stare) return;
+    this.tlo = zrobTlo(this.lw, this.lh, this.cel >= 150, k);
+    if (!plynnie) return;
+    const lw = this.lw, lh = this.lh, cx = lw / 2, cy = lh / 2, maxD = Math.hypot(cx, cy) || 1;
+    const st = new Uint32Array(stare.getContext('2d').getImageData(0, 0, lw, lh).data.buffer);
+    const nw = new Uint32Array(this.tlo.getContext('2d').getImageData(0, 0, lw, lh).data.buffer);
+    const kolej = new Float32Array(lw * lh);
+    for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) {
+      kolej[y * lw + x] = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / maxD * 0.82 + (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16 * 0.18;
+    }
+    const c = document.createElement('canvas');
+    c.width = lw; c.height = lh;
+    const g = c.getContext('2d'), img = g.createImageData(lw, lh);
+    this.przejscie = { t: 0, st, nw, kolej, c, g, img, out: new Uint32Array(img.data.buffer) };
+  }
+  tloKlatki(dt) {
+    const P = this.przejscie;
+    if (!P) return this.tlo;
+    P.t += dt / CZAS_ZMIANY_KRAINY;
+    if (P.t >= 1) { this.przejscie = null; return this.tlo; }
+    const f = P.t * P.t * (3 - 2 * P.t), { st, nw, kolej, out } = P;
+    for (let i = 0; i < out.length; i++) out[i] = kolej[i] < f ? nw[i] : st[i];
+    P.g.putImageData(P.img, 0, 0);
+    return P.c;
   }
   pokaz() {
     const c = this.ctx;
@@ -1029,16 +1157,25 @@ function nowaGra(skorka, lp, pole, opcje = {}) {
     um: {}, umCd: {}, wybor: null, bonusy: 0, gwiazdy: [], blyskawice: [], wybuchy: [], lancuchLicznik: 0, lancuchGotowy: false, tarcza: false, bonusyBoss: 0, bonusyMini: 0, wyborZrodlo: '',
     cel: 0, combo: 0, comboCzas: 0, najCombo: 0, super: 0, supery: 0, zlote: 0,
     zdarzenieFali: null, meteory: [], meteorCd: 0, zlotyPrzy: -1, pokonaneMini: 0, elity: 0, wybraneBonusy: 0,
+    stopCzasu: 0, zwyciestwo: false, koniecZa: 0, fajerwerkiCd: 0, nowe: {},
   };
   G.specjalny = losujSpecjalnego(G);
   return G;
 }
 // Zdrowie i atak kryształu na danej fali (atak przed pancerzem wieży)
-function zdrowieWroga(typ, f) { return KSZTALTY[typ].hp * Math.pow(WZROST_ZDROWIA, f - 1); }
+const krainaFali = f => Math.max(0, Math.min(KRAINY.length - 1, Math.floor((f - 1) / FAL_NA_KRAINE)));
+const mnozniki = [1]; // zdrowie kryształów na kolejnych falach względem 1. fali (rośnie tak, jak każe kraina)
+function mnoznikZdrowia(f) {
+  f = Math.max(1, Math.floor(f));
+  while (mnozniki.length < f) mnozniki.push(mnozniki[mnozniki.length - 1] * KRAINY[krainaFali(mnozniki.length + 1)].wzrost);
+  return mnozniki[f - 1];
+}
+function zdrowieWroga(typ, f) { return KSZTALTY[typ].hp * mnoznikZdrowia(f); }
 function atakWroga(typ, f) { return KSZTALTY[typ].dmg * (1 + (f - 1) * WZROST_ATAKU); }
-function odstepWypuszczania(f) { return Math.max(0.3, 1.45 * Math.pow(0.9, f - 1)); }
-// Ile kryształów liczy fala: 5 na pierwszej, potem o 3 więcej z każdą falą
-function ileWrogow(f) { return 5 + 3 * (f - 1); }
+// Odstęp między kryształami: do 8. fali szybko maleje, potem już tylko lekko, żeby na wysokich falach nie było tłoku
+function odstepWypuszczania(f) { return Math.max(0.45, 1.45 * Math.pow(0.9, Math.min(f, 8) - 1) * Math.pow(0.96, Math.max(0, f - 8))); }
+// Ile kryształów liczy fala: 5 na pierwszej, do 10. fali o 3 więcej z każdą falą, potem o 2
+function ileWrogow(f) { return f <= 10 ? 5 + 3 * (f - 1) : 32 + 2 * (f - 10); }
 // Ostatni kryształ fali: co 5 fal boss, a na pozostałych falach 35% szans na minibossa
 function losujSpecjalnego(G) {
   if (G.demo) return null;
@@ -1048,7 +1185,7 @@ function losujSpecjalnego(G) {
 function wypusc(G, specjalny) {
   const f = G.fala, fw = G.demo ? 9 : f; // w menu widać wszystkie rodzaje kryształów
   let typ = 'kolo';
-  if (specjalny === 'boss') typ = KOLEJNOSC_BOSSOW[(Math.max(1, Math.floor(f / CO_ILE_BOSS)) - 1) % KOLEJNOSC_BOSSOW.length];
+  if (specjalny === 'boss') typ = f === FALA_FINALOWA ? 'pryzmat' : KOLEJNOSC_BOSSOW[(Math.max(1, Math.floor(f / CO_ILE_BOSS)) - 1) % KOLEJNOSC_BOSSOW.length];
   else {
     const wagi = [
       ['kolo', 1],
@@ -1057,6 +1194,8 @@ function wypusc(G, specjalny) {
       ['romb', !specjalny && fw >= 4 ? Math.min(0.45, 0.15 + 0.04 * (fw - 4)) : 0],
       ['szesciokat', !specjalny && fw >= 6 ? Math.min(0.3, 0.1 + 0.03 * (fw - 6)) : 0],
       ['plus', !specjalny && fw >= 7 ? Math.min(0.22, 0.08 + 0.02 * (fw - 7)) : 0],
+      ['gwiazda', !specjalny && fw >= STRZELEC_OD_FALI ? Math.min(0.25, 0.08 + 0.02 * (fw - STRZELEC_OD_FALI)) : 0],
+      ['oslona', !specjalny && fw >= OSLONA_OD_FALI ? Math.min(0.18, 0.06 + 0.015 * (fw - OSLONA_OD_FALI)) : 0],
     ];
     let suma = 0;
     for (const [, w] of wagi) suma += w;
@@ -1064,7 +1203,7 @@ function wypusc(G, specjalny) {
     for (const [n, w] of wagi) { if (r < w) { typ = n; break; } r -= w; }
   }
   // losowy punkt tuż za krawędzią ekranu
-  const zapas = specjalny === 'boss' ? 16 : specjalny === 'mini' ? 10 : 6;
+  const zapas = specjalny === 'boss' ? (typ === 'pryzmat' ? 20 : 16) : specjalny === 'mini' ? 10 : 6;
   const hw = G.pole.w / 2 + zapas, hh = G.pole.h / 2 + zapas;
   const P1 = 2 * hw, P2 = 2 * hh;
   const u = los(G) * (2 * P1 + 2 * P2);
@@ -1077,6 +1216,7 @@ function wypusc(G, specjalny) {
   if (!specjalny && (G.demo || G.fala >= ELITA_OD_FALI) && los(G) < (G.demo ? 0.1 : SZANSA_ELITY)) { // lśniący kryształ
     e.elita = true; e.max *= 2.5; e.hp = e.max; e.nagroda = 4;
   }
+  if (!G.demo && (typ === 'gwiazda' || typ === 'oslona') && !G.nowe[typ]) { G.nowe[typ] = 1; G.zdarzenia.push(typ === 'gwiazda' ? 'nowyStrzelec' : 'nowyTarczownik'); }
 }
 function dodajWroga(G, typ, x, y, rodzaj, mnHp) {
   const f = G.fala, d = KSZTALTY[typ], R = rodzaj ? RODZAJE[rodzaj] : null;
@@ -1091,11 +1231,15 @@ function dodajWroga(G, typ, x, y, rodzaj, mnHp) {
   if (R) { e.rodzaj = rodzaj; e.nagroda = R.zloto; }
   if (typ === 'romb') e.pancerz = PANCERZ_PLYTY;
   if (typ === 'plus') e.leczCd = MEDYK_CD * (0.4 + los(G) * 0.6);
+  if (typ === 'gwiazda') e.strzalCd = 0.6 + los(G) * STRZELEC_CD;
   if (rodzaj === 'boss') {
     const B = BOSSY[typ];
     e.nazwa = B.nazwa;
     e.dmg = atakWroga('kolo', f) * R.dmg * B.dmg; // siła jednego odłamka
     e.strzalCd = 2.2; e.doSerii = 0; e.seriaCd = 0;
+    if (B.przyzywa) e.przyzwijCd = 3;
+    if (B.plyty) { e.pancerz = B.plyty; e.plytyCd = B.odnowa; }
+    if (typ === 'pryzmat') { e.max *= MN_FINALOWY; e.hp = e.max; e.r = 14; e.finalowy = true; e.orbita = 40; }
   }
   G.wrogowie.push(e);
   if (R) G.zdarzenia.push(rodzaj);
@@ -1222,7 +1366,8 @@ function zniszcz(G, e, kryt) {
     trzesienie(G, 0.7, 3);
     G.pokonaneBossy = (G.pokonaneBossy || 0) + 1;
     G.nagrodaBossa = zysk;
-    if (!G.demo) G.gwiazdy.push({ x: e.x, y: e.y, sx: e.x, sy: e.y, t: 0, m: 1.1, boss: true }); // pewny bonus za bossa
+    if (e.finalowy) zwyciestwo(G, e);
+    else if (!G.demo) G.gwiazdy.push({ x: e.x, y: e.y, sx: e.x, sy: e.y, t: 0, m: 1.1, boss: true }); // pewny bonus za bossa
   } else if (mini) {
     iskry(G, e.x, e.y, jasny, 18, 60);
     G.stop = 0.06;
@@ -1244,7 +1389,7 @@ function zniszcz(G, e, kryt) {
     G.zlote = (G.zlote || 0) + 1;
   }
   if (!G.demo) G.napisy.push({ x: e.x, y: e.y - (boss ? 18 : mini ? 13 : 9), t: boss || zloty ? 1.6 : 0.85, m: boss || zloty ? 1.6 : 0.85, tekst: '+' + zysk, k: K.akcent, skala: boss || zloty ? 2 : 1 });
-  G.zdarzenia.push(boss ? 'bossSmierc' : mini ? 'miniSmierc' : zloty ? 'zlotySmierc' : kryt ? 'kryt' : 'smierc');
+  G.zdarzenia.push(boss ? (e.finalowy ? 'zwyciestwo' : 'bossSmierc') : mini ? 'miniSmierc' : zloty ? 'zlotySmierc' : kryt ? 'kryt' : 'smierc');
   if (!G.demo) skutkiZniszczenia(G, e);
 }
 // Umiejętności, które działają przy każdym zniszczeniu, i szansa na bonus
@@ -1286,7 +1431,7 @@ function skutkiZniszczenia(G, e) {
 // Obrażenia od umiejętności (bez pocisku)
 function zran(G, e, dmg, kolor) {
   if (e.martwy || dmg <= 0) return;
-  e.hp -= dmg; e.blysk = 0.07;
+  e.hp -= dmg * (e.oslonieta ? OSLONA_MN : 1); e.blysk = 0.07;
   if (e.hp <= 0) zniszcz(G, e, false);
   else if (kolor) iskry(G, e.x, e.y, kolor, 3, 25);
 }
@@ -1390,9 +1535,96 @@ function zbijTarcze(G) {
   iskry(G, 0, -2, KOLOR_LODU, 16, 60);
   G.zdarzenia.push('tarcza');
 }
+// Stop czasu: kryształy na ekranie i ich odłamki stają w miejscu (bossowie na połowę czasu)
+function stopCzasu(G) {
+  const hw = G.pole.w / 2 + 8, hh = G.pole.h / 2 + 8;
+  const cele = G.wrogowie.filter(e => !e.martwy && Math.abs(e.x) <= hw && Math.abs(e.y) <= hh);
+  if (!cele.length) return false;
+  const T = CZAS_TRWA[G.um.czas - 1];
+  for (const e of cele) {
+    const t = e.rodzaj === 'boss' ? T / 2 : T;
+    e.ogluszenie = Math.max(e.ogluszenie || 0, t);
+    e.zamrozony = Math.max(e.zamrozony || 0, t);
+  }
+  G.stopCzasu = T;
+  G.pierscienie.push({ x: 0, y: -4, r0: 6, r1: Math.hypot(hw, hh), t: 0.6, m: 0.6, k: '#c4f3ff', gruby: true });
+  G.pierscienie.push({ x: 0, y: -4, r0: 4, r1: 30, t: 0.35, m: 0.35, k: '#ffffff', gruby: false });
+  G.blyskEkranu = Math.max(G.blyskEkranu, 0.1);
+  G.zdarzenia.push('stopCzasu');
+  return true;
+}
+// Podpalenie: płonący kryształ co chwilę traci zdrowie
+function palenie(G, dt) {
+  const dps = G.staty.obrazenia * OGIEN_PROC[G.um.ogien - 1] / 100;
+  for (const e of G.wrogowie) {
+    if (e.martwy || !(e.ogien > 0)) continue;
+    e.ogien -= dt;
+    e.hp -= dps * dt * (e.oslonieta ? OSLONA_MN : 1);
+    if (Math.random() < dt * 14) {
+      dodajCzastke(G, { x: e.x + (Math.random() - 0.5) * e.r * 1.6, y: e.y - e.r * 0.4, vx: (Math.random() - 0.5) * 6, vy: -18 - Math.random() * 14, t: 0.4, m: 0.4, k: Math.random() < 0.5 ? '#ffc83a' : '#ff9a3c', k2: '#b8571c', s: 1 });
+    }
+    if (e.hp <= 0) zniszcz(G, e, false);
+  }
+}
+// Tarczownik osłania kryształy obok siebie (bez bossów i innych Tarczowników)
+function oslony(G) {
+  let T = null;
+  for (const e of G.wrogowie) if (!e.martwy && e.typ === 'oslona') (T || (T = [])).push(e);
+  const R2 = OSLONA_ZASIEG * OSLONA_ZASIEG;
+  for (const e of G.wrogowie) {
+    let o = false;
+    if (T && e.rodzaj !== 'boss' && e.typ !== 'oslona') {
+      for (const t of T) { const dx = e.x - t.x, dy = e.y - t.y; if (dx * dx + dy * dy <= R2) { o = true; break; } }
+    }
+    e.oslonieta = o;
+  }
+}
+// Strzelec: z daleka wystrzeliwuje odłamek w wieżę
+function strzalStrzelca(G, e) {
+  const a = Math.atan2(-e.y, -e.x), sx = e.x + Math.cos(a) * (e.r + 1), sy = e.y + Math.sin(a) * (e.r + 1);
+  G.wrogiePociski.push({ x: sx, y: sy, vx: Math.cos(a) * 60, vy: Math.sin(a) * 60, dmg: e.dmg * 0.6, typ: e.typ, t: 3 });
+  iskry(G, sx, sy, KSZTALTY.gwiazda.jasny, 3, 25);
+  G.zdarzenia.push('strzelec');
+}
+// Królowa (i finałowy boss) przywołuje dwa małe kryształy, które odskakują i ruszają na wieżę
+function przyzwij(G, e) {
+  let ile = 0;
+  for (const w of G.wrogowie) if (w.sluga === e.id && !w.martwy) ile++;
+  if (ile >= MAKS_SLUG) return;
+  for (let i = 0; i < 2; i++) {
+    const a = Math.atan2(e.y, e.x) + (i ? 0.7 : -0.7);
+    const typ = e.typ === 'pryzmat' ? PODSTAWOWE[Math.floor(los(G) * PODSTAWOWE.length)] : 'trojkat';
+    const m = dodajWroga(G, typ, e.x + Math.cos(a) * (e.r + 3), e.y + Math.sin(a) * (e.r + 3), null, 0.6);
+    m.sluga = e.id; m.pchX = Math.cos(a) * 45; m.pchY = Math.sin(a) * 45; m.blysk = 0.12;
+  }
+  G.pierscienie.push({ x: e.x, y: e.y, r0: 4, r1: e.r + 14, t: 0.35, m: 0.35, k: KSZTALTY[e.typ].jasny, gruby: true });
+  iskry(G, e.x, e.y, KSZTALTY[e.typ].jasny, 10, 50);
+  G.zdarzenia.push('przyzwanie');
+}
+// Finałowy boss pokonany: reszta kryształów pęka, tęczowe fajerwerki, a po chwili ekran zwycięstwa
+function zwyciestwo(G, e) {
+  G.zwyciestwo = true;
+  G.koniecZa = 3.5;
+  G.fajerwerkiCd = 0.4;
+  G.stop = 0.45; G.blyskEkranu = 0.6;
+  trzesienie(G, 1.2, 4);
+  for (const w of G.wrogowie) if (w !== e && !w.martwy) { w.martwy = true; odlamki(G, w, 1.4); }
+  G.wrogiePociski.length = 0;
+  G.gwiazdy.length = 0;
+  KOLORY_TECZY.forEach((k, i) => G.pierscienie.push({ x: e.x, y: e.y, r0: 6 + i * 4, r1: 160 + i * 20, t: 1.2 + i * 0.15, m: 1.2 + i * 0.15, k, gruby: true }));
+}
+function fajerwerk(G) {
+  const x = (Math.random() - 0.5) * G.pole.w * 0.8, y = (Math.random() - 0.5) * G.pole.h * 0.7;
+  const k = KOLORY_TECZY[Math.floor(Math.random() * KOLORY_TECZY.length)];
+  iskry(G, x, y, k, 22, 70);
+  iskry(G, x, y, '#ffffff', 6, 40);
+  G.pierscienie.push({ x, y, r0: 2, r1: 16 + Math.random() * 10, t: 0.4, m: 0.4, k, gruby: false });
+  G.zdarzenia.push('fajerwerk');
+}
 // Umiejętności, które same włączają się co kilka sekund (czekają, aż będzie w co trafić)
 function umiejetnosciCzasowe(G, dt) {
   const u = G.um, cd = G.umCd;
+  if (u.czas && (cd.czas = (cd.czas || 0) - dt) <= 0) cd.czas = stopCzasu(G) ? CZAS_CD[u.czas - 1] : 0;
   if (u.piorun && (cd.piorun = (cd.piorun || 0) - dt) <= 0) {
     const cel = najsilniejszy(G);
     if (cel) { uderzPiorunem(G, cel); cd.piorun = PIORUN_CD[u.piorun - 1]; } else cd.piorun = 0;
@@ -1572,26 +1804,33 @@ function wybierzCel(G, pominId) {
 function strzel(G, cel) {
   const kryt = G.staty.kryt > 0 && los(G) * 100 < G.staty.kryt;
   const dmg = G.staty.obrazenia * (kryt ? G.staty.krytMoc : 1);
-  const o = cel.pancerz > 0 && !kryt ? 0 : dmg; // zwykły pocisk zatrzyma się na płycie pancerza
+  const o = cel.pancerz > 0 && !kryt ? 0 : dmg * (cel.oslonieta ? OSLONA_MN : 1); // zwykły pocisk zatrzyma się na płycie pancerza
   cel.oczek += o;
   G.pociski.push({ x: 0, y: LUFA_Y, px: 0, py: LUFA_Y, cel: cel.id, tx: cel.x, ty: cel.y, dmg, kryt, o });
 }
 // Boss podchodzi do wieży, staje i krąży wokół niej, ostrzeliwując ją odłamkami
 function ruchBossa(G, e, d, dt) {
-  if (d > R_ORBITY_BOSSA + 0.5) {
-    const nd = Math.max(R_ORBITY_BOSSA, d - e.v * dt);
+  const R = e.orbita || R_ORBITY_BOSSA, B = BOSSY[e.typ];
+  if (d > R + 0.5) {
+    const nd = Math.max(R, d - e.v * dt);
     e.x *= nd / d; e.y *= nd / d;
   } else {
     const a = Math.atan2(e.y, e.x) + 0.22 * dt;
-    e.x = Math.cos(a) * R_ORBITY_BOSSA; e.y = Math.sin(a) * R_ORBITY_BOSSA;
+    e.x = Math.cos(a) * R; e.y = Math.sin(a) * R;
   }
   if (d > 100) return;
+  if (B.przyzywa && (e.przyzwijCd = (e.przyzwijCd || 0) - dt) <= 0) { e.przyzwijCd = B.przyzywa; przyzwij(G, e); }
+  if (B.plyty && (e.pancerz || 0) < B.plyty && (e.plytyCd = (e.plytyCd || 0) - dt) <= 0) { // płyta pancerza odrasta
+    e.plytyCd = B.odnowa; e.pancerz = (e.pancerz || 0) + 1;
+    G.pierscienie.push({ x: e.x, y: e.y, r0: e.r + 8, r1: e.r + 2, t: 0.25, m: 0.25, k: '#e8eeff', gruby: false });
+    G.zdarzenia.push('plyta');
+  }
   if (e.doSerii > 0) {
     e.seriaCd -= dt;
     if (e.seriaCd <= 0) { strzalBossa(G, e); e.doSerii--; e.seriaCd = 0.16; }
   } else {
     e.strzalCd -= dt;
-    if (e.strzalCd <= 0) { const B = BOSSY[e.typ]; e.doSerii = B.seria; e.seriaCd = 0; e.strzalCd = B.cd; }
+    if (e.strzalCd <= 0) { e.doSerii = B.seria; e.seriaCd = 0; e.strzalCd = B.cd; }
   }
 }
 function strzalBossa(G, e) {
@@ -1632,7 +1871,10 @@ function krok(G, dt) {
   aktualizujEfekty(G, dt);
   if (G.koniec) return;
   G.czas += dt;
-  if (G.demo) { // w menu kryształy płyną bez końca
+  if (G.zwyciestwo) { // tęczowe fajerwerki, a potem ekran zwycięstwa
+    if ((G.fajerwerkiCd -= dt) <= 0) { G.fajerwerkiCd = 0.28; fajerwerk(G); }
+    if ((G.koniecZa -= dt) <= 0) { G.koniec = true; G.zdarzenia.push('wygranaKoniec'); return; }
+  } else if (G.demo) { // w menu kryształy płyną bez końca
     G.spawnCd -= dt;
     if (G.spawnCd <= 0) { wypusc(G); G.spawnCd += odstepWypuszczania(G.fala) * 1.6; }
   } else if (G.przerwa > 0) {
@@ -1670,11 +1912,15 @@ function krok(G, dt) {
       e.wszedl = true;
       G.pierscienie.push({ x: e.x, y: e.y, r0: 2, r1: e.rodzaj ? 16 : 8, t: 0.25, m: 0.25, k: KSZTALTY[e.typ].jasny, gruby: false });
     }
-    if (e.ogluszenie > 0) { e.ogluszenie -= dt; continue; } // po superataku stoi w miejscu
+    if (e.ogluszenie > 0) { e.ogluszenie -= dt; if (e.zamrozony > 0) e.zamrozony -= dt; continue; } // po superataku albo w stopie czasu stoi w miejscu
     if (e.typ === 'plus' && (e.leczCd -= dt) <= 0) { e.leczCd = MEDYK_CD; leczenie(G, e); }
     const d = Math.hypot(e.x, e.y) || 0.001;
     if (e.rodzaj === 'boss') { ruchBossa(G, e, d, dt * sl); continue; }
     if (e.typ === 'zloty') { ruchZlotego(G, e, d, dt * sl); continue; }
+    if (e.typ === 'gwiazda' && d <= STRZELEC_DYSTANS) { // Strzelec staje i strzela w wieżę
+      if ((e.strzalCd = (e.strzalCd || 0) - dt * sl) <= 0) { e.strzalCd = STRZELEC_CD; strzalStrzelca(G, e); }
+      continue;
+    }
     if (d <= PROMIEN_WIEZY + e.r) {
       e.martwy = true;
       odlamki(G, e, 0.8);
@@ -1697,6 +1943,9 @@ function krok(G, dt) {
       }
     }
   }
+
+  oslony(G);
+  if (G.um.ogien) palenie(G, dt);
 
   // wieża strzela do najbliższego kryształu w zasięgu
   G.cd -= dt;
@@ -1728,8 +1977,10 @@ function krok(G, dt) {
         e.oczek = Math.max(0, e.oczek - (p.o !== undefined ? p.o : p.dmg));
         if (e.pancerz > 0 && odbijPancerzem(G, e, p)) { /* płyta zatrzymała pocisk */ }
         else {
-          e.hp -= p.dmg; e.blysk = 0.07;
-          if (p.kryt && !G.demo) G.napisy.push({ x: p.tx + 7, y: p.ty - 5, t: 0.6, m: 0.6, tekst: liczbaStat(p.dmg), k: K.papier });
+          const mn = e.oslonieta ? OSLONA_MN : 1; // osłona Tarczownika: połowa obrażeń
+          e.hp -= p.dmg * mn; e.blysk = 0.07;
+          if (mn < 1) iskry(G, p.tx, p.ty, KSZTALTY.oslona.jasny, 2, 20);
+          if (p.kryt && !G.demo) G.napisy.push({ x: p.tx + 7, y: p.ty - 5, t: 0.6, m: 0.6, tekst: liczbaStat(p.dmg * mn), k: K.papier });
           if (e.hp <= 0) zniszcz(G, e, p.kryt);
           else {
             if (G.staty.odrzut > 0 && e.rodzaj !== 'boss') {
@@ -1741,6 +1992,7 @@ function krok(G, dt) {
           }
         }
         if (G.um.mroz && !e.martwy) e.mroz = 2;
+        if (G.um.ogien && !e.martwy) e.ogien = OGIEN_CZAS;
         if (G.lancuchGotowy && lancuch(G, e, p.dmg)) G.lancuchGotowy = false;
       }
     } else {
@@ -1749,8 +2001,10 @@ function krok(G, dt) {
   }
   G.pociski = G.pociski.filter(p => !p.zuzyty);
 
-  // odłamki wystrzelone przez bossa
+  // odłamki wystrzelone przez bossa i Strzelców (w stopie czasu wiszą w powietrzu)
+  if (G.stopCzasu > 0) G.stopCzasu -= dt;
   for (const s of G.wrogiePociski) {
+    if (G.stopCzasu > 0) continue;
     s.x += s.vx * dt; s.y += s.vy * dt; s.t -= dt;
     if (Math.hypot(s.x, s.y) <= PROMIEN_WIEZY + 1) {
       s.zuzyty = true;
@@ -1871,15 +2125,15 @@ const bujanie = (e, t, tg) => {
 const slady = new WeakMap(); // ostatnie pozycje szybkich kryształów (smuga)
 // Pyłki: drobne, migoczące iskierki unoszące się nad areną
 function rysujPylki(wid, g, t, dt, kolorZd) {
+  const kolory = KRAINY[wid.kraina || 0].pylki;
   if (!wid.pylki) {
-    const kolory = [KSZTALTY.kolo.jasny, KSZTALTY.trojkat.jasny, KSZTALTY.kwadrat.jasny, K.akcent, K.papier];
     wid.pylki = [];
-    for (let i = 0; i < 18; i++) wid.pylki.push({ x: Math.random(), y: Math.random(), v: 0.008 + Math.random() * 0.014, f: Math.random() * TAU, k: kolory[i % kolory.length] });
+    for (let i = 0; i < 18; i++) wid.pylki.push({ x: Math.random(), y: Math.random(), v: 0.008 + Math.random() * 0.014, f: Math.random() * TAU, k: kolory[i % kolory.length], i });
   }
   for (const p of wid.pylki) {
     if (!ruchOgraniczony) { p.y -= p.v * dt; if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); } }
     const b = Math.sin(t * 1.7 + p.f);
-    if (b < 0) continue;
+    if (b < 0) { p.k = kolory[(p.i || 0) % kolory.length]; continue; } // w nowej krainie pyłek zmienia kolor, gdy akurat nie świeci
     const x = Math.floor(p.x * wid.lw), y = Math.floor(p.y * wid.lh);
     g.fillStyle = kolorZd || p.k; // w czasie zdarzenia fali pyłki mają jego kolor
     g.globalAlpha = (b > 0.85 ? 0.6 : 0.28) * (kolorZd ? 1.4 : 1);
@@ -1890,7 +2144,9 @@ function rysujPylki(wid, g, t, dt, kolorZd) {
 }
 function rysujKrysztal(g, e, cx, cy, t, tg) {
   const S = spriteWroga(e.typ, e.rodzaj), boss = e.rodzaj === 'boss', mini = e.rodzaj === 'mini';
-  const laduje = boss && (e.doSerii > 0 || (e.strzalCd < 0.45 && Math.hypot(e.x, e.y) <= 100));
+  const stoi = e.ogluszenie > 0;
+  const laduje = (boss && !stoi && (e.doSerii > 0 || (e.strzalCd < 0.45 && Math.hypot(e.x, e.y) <= 100)))
+    || (e.typ === 'gwiazda' && !stoi && e.strzalCd < 0.35 && Math.hypot(e.x, e.y) <= STRZELEC_DYSTANS + 0.5); // błyska przed strzałem
   const bialy = e.blysk > 0 || (laduje && Math.floor(tg * 12) % 2 === 0);
   const sp = bialy ? S.bialy : S.sp, by = bujanie(e, t, tg);
   const x = Math.round(cx + e.x - sp.width / 2), y = Math.round(cy + e.y - sp.height / 2) + by;
@@ -1914,10 +2170,20 @@ function rysujKrysztal(g, e, cx, cy, t, tg) {
       g.fillRect(Math.round(cx + e.x + Math.cos(a) * R), Math.round(cy + e.y + Math.sin(a) * R * 0.6) + by, 1, 1);
     }
   }
-  if (e.mroz > 0 && !bialy) { // szron po trafieniu (umiejętność Mróz)
-    g.globalAlpha = 0.55; g.drawImage(S.mroz, x, y); g.globalAlpha = 1;
+  if ((e.mroz > 0 || e.zamrozony > 0) && !bialy) { // szron po trafieniu (Mróz) albo lód stopu czasu
+    g.globalAlpha = e.zamrozony > 0 ? 0.75 : 0.55; g.drawImage(S.mroz, x, y); g.globalAlpha = 1;
     g.fillStyle = '#ffffff';
     g.fillRect(x + 1, y + 2, 1, 1); g.fillRect(x + sp.width - 3, y + sp.height - 3, 1, 1);
+  }
+  if (e.oslonieta && !bialy) { // osłona Tarczownika: turkusowe iskierki wokół kryształu
+    const R = sp.width / 2 + 2, a0 = ruchOgraniczony ? 0 : t * 2.5;
+    g.fillStyle = KSZTALTY.oslona.jasny;
+    g.globalAlpha = 0.85;
+    for (let i = 0; i < 5; i++) {
+      const a = a0 + i / 5 * TAU;
+      g.fillRect(Math.round(cx + e.x + Math.cos(a) * R), Math.round(cy + e.y + Math.sin(a) * R) + by, 1, 1);
+    }
+    g.globalAlpha = 1;
   }
   if (!bialy && !ruchOgraniczony && !dw) { // błysk przesuwający się po krysztale
     const okres = boss ? 1.5 : 2.4, f = ((t + (e.faza || 0)) % okres) / 0.4;
@@ -1934,7 +2200,7 @@ function rysujKrysztal(g, e, cx, cy, t, tg) {
     }
   }
   if (e.pancerz > 0) { // płyty pancerza nad kryształem
-    const n = e.pancerz, xx = Math.round(cx + e.x - (n * 3 - 1) / 2), yy = y - (e.hp < e.max ? 7 : 4);
+    const n = e.pancerz, xx = Math.round(cx + e.x - (n * 3 - 1) / 2), yy = boss ? y + sp.height + 3 : y - (e.hp < e.max ? 7 : 4);
     g.fillStyle = K.cien;
     for (let i = 0; i < n; i++) g.fillRect(xx + i * 3 - 1, yy - 1, 4, 4);
     for (let i = 0; i < n; i++) { g.fillStyle = '#eef3ff'; g.fillRect(xx + i * 3, yy, 2, 2); g.fillStyle = '#8d97b0'; g.fillRect(xx + i * 3 + 1, yy + 1, 1, 1); }
@@ -1947,7 +2213,7 @@ function rysujKrysztal(g, e, cx, cy, t, tg) {
       g.fillRect(Math.round(cx + e.x + Math.cos(a) * R), Math.round(cy + e.y + Math.sin(a) * R) + by, 1, 1);
     }
   }
-  if (e.ogluszenie > 0 && !ruchOgraniczony) { // gwiazdki nad ogłuszonym kryształem
+  if (e.ogluszenie > 0 && !(e.zamrozony > 0) && !ruchOgraniczony) { // gwiazdki nad ogłuszonym kryształem
     const R = sp.width / 2 + 1;
     for (let i = 0; i < 2; i++) {
       const a = t * 7 + i * Math.PI;
@@ -2052,7 +2318,10 @@ function rysujScene(wid, G, t) {
   g.imageSmoothingEnabled = false;
   g.globalCompositeOperation = 'source-over';
   g.globalAlpha = 1;
-  g.drawImage(wid.tlo, 0, 0);
+  const kr = krainaFali(G.fala);
+  if (wid.gra !== G) { wid.gra = G; wid.ustawKraine(kr, false); } // nowa albo wczytana gra: od razu właściwa kraina
+  else if (kr !== wid.kraina) wid.ustawKraine(kr, !G.demo);
+  g.drawImage(wid.tloKlatki(dtR), 0, 0);
   rysujPylki(wid, g, t, dtR, G.zdarzenieFali && ZDARZENIA_FAL[G.zdarzenieFali] ? ZDARZENIA_FAL[G.zdarzenieFali].kolor : null);
   let cx = Math.floor(lw / 2), cy = Math.floor(lh / 2);
   if (G.wstrzas > 0 && !ruchOgraniczony) {
@@ -2067,6 +2336,13 @@ function rysujScene(wid, G, t) {
     g.fillStyle = p.k;
     if (p.gruby) { rysujOkrag(g, cx + p.x, cy + p.y, r, 2, 2); g.globalAlpha *= 0.5; rysujOkrag(g, cx + p.x, cy + p.y, r * 0.86, 3, 1); }
     else rysujOkrag(g, cx + p.x, cy + p.y, r, 3, 1);
+  }
+  g.globalAlpha = 1;
+  for (const e of G.wrogowie) { // zasięg osłony Tarczownika
+    if (e.typ !== 'oslona' || e.martwy) continue;
+    g.globalAlpha = ruchOgraniczony ? 0.45 : 0.36 + 0.2 * Math.sin(t * 3 + (e.faza || 0));
+    g.fillStyle = KSZTALTY.oslona.jasny;
+    rysujOkrag(g, cx + e.x, cy + e.y + bujanie(e, t, G.czas), OSLONA_ZASIEG, 3, 1);
   }
   g.globalAlpha = 1;
   if (!ruchOgraniczony) { // spokojny puls energii z wieży
@@ -2131,7 +2407,7 @@ function rysujScene(wid, G, t) {
   // poświaty kryształów i rozbłyski po zniszczeniu (światło się sumuje)
   g.globalCompositeOperation = 'lighter';
   for (const e of G.wrogowie) {
-    const S = spriteWroga(e.typ, e.rodzaj), P = e.elita && S.tecza ? S.tecza[Math.floor(t * 8 + (e.faza || 0)) % S.tecza.length] : S.poswiata;
+    const S = spriteWroga(e.typ, e.rodzaj), P = (e.elita || e.finalowy) && S.tecza ? S.tecza[Math.floor(t * 8 + (e.faza || 0)) % S.tecza.length] : S.poswiata;
     const puls = ruchOgraniczony ? 0.5 : 0.5 + 0.5 * Math.sin(t * (e.rodzaj ? 5 : 3) + (e.faza || 0));
     g.globalAlpha = (e.rodzaj === 'boss' ? 0.6 : e.rodzaj === 'mini' || e.elita ? 0.55 : 0.35) + puls * 0.3;
     g.drawImage(P, Math.round(cx + e.x - P.width / 2), Math.round(cy + e.y - P.height / 2) + bujanie(e, t, G.czas));
@@ -2222,6 +2498,12 @@ function rysujScene(wid, G, t) {
       g.globalAlpha = 1;
     }
   }
+  if (G.stopCzasu > 0) { // stop czasu: lodowa poświata na całej mapie
+    g.globalAlpha = 0.1;
+    g.fillStyle = KOLOR_LODU;
+    g.fillRect(0, 0, lw, lh);
+    g.globalAlpha = 1;
+  }
   if (G.blyskEkranu > 0) { // biały błysk całego ekranu po pokonaniu bossa
     g.globalAlpha = Math.min(ruchOgraniczony ? 0.25 : 0.75, G.blyskEkranu * 2.4);
     g.fillStyle = '#ffffff';
@@ -2288,7 +2570,7 @@ const Dzwiek = {
   },
   graj(n, skorka) {
     if (!this.ctx || !zapis.dzwiek) return;
-    const odstep = { strzal: 45, traf: 40, smierc: 45, kryt: 60, wieza: 60, bossStrzal: 70, wybuch: 60, lancuch: 70, salwa: 120, tarcza: 80, tink: 50, pancerzPekl: 60, lecz: 150, meteor: 90, matka: 80, combo: 60 }[n] || 0;
+    const odstep = { strzal: 45, traf: 40, smierc: 45, kryt: 60, wieza: 60, bossStrzal: 70, wybuch: 60, lancuch: 70, salwa: 120, tarcza: 80, tink: 50, pancerzPekl: 60, lecz: 150, meteor: 90, matka: 80, combo: 60, strzelec: 120, plyta: 200, przyzwanie: 300, fajerwerk: 140 }[n] || 0;
     const teraz = performance.now();
     if (odstep && this.ostatnie[n] && teraz - this.ostatnie[n] < odstep) return;
     this.ostatnie[n] = teraz;
@@ -2351,6 +2633,20 @@ const Dzwiek = {
         break;
       case 'superGotowy': [784, 988, 1175, 1568].forEach((f, i) => this.ton(f, f, 0.09, 'triangle', 0.06, i * 0.05)); break;
       case 'meteor': this.szum(0.25, 0.16, 800); this.ton(200, 50, 0.22, 'square', 0.07); break;
+      case 'strzelec': this.ton(1100, 600, 0.07, 'triangle', 0.045); break;
+      case 'przyzwanie': this.ton(180, 520, 0.22, 'sawtooth', 0.06); this.szum(0.2, 0.08, 2200); break;
+      case 'plyta': this.ton(1700, 2300, 0.05, 'triangle', 0.035); break;
+      case 'stopCzasu':
+        this.ton(1400, 200, 0.5, 'triangle', 0.08); this.szum(0.4, 0.06, 6000);
+        this.ton(880, 880, 0.05, 'square', 0.05, 0.5); this.ton(660, 660, 0.05, 'square', 0.05, 0.9);
+        break;
+      case 'kraina':
+        [392, 494, 587, 784, 988].forEach((f, i) => this.ton(f, f * 1.01, i === 4 ? 0.5 : 0.14, 'triangle', 0.08, i * 0.11));
+        this.szum(0.8, 0.05, 5000, 0.1);
+        break;
+      case 'fajerwerk': this.szum(0.25, 0.12, 1800); this.ton(900 + Math.random() * 600, 300, 0.2, 'square', 0.04); break;
+      case 'wygrana': [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => this.ton(f, f, i === 7 ? 0.7 : 0.13, 'square', 0.08, i * 0.13)); break;
+      case 'wygranaKoniec': break;
       default: this.ton(880, 880, 0.03, 'square', 0.05);
     }
   },
@@ -2358,8 +2654,8 @@ const Dzwiek = {
 
 /* ================= Osiągnięcia =================
    Liczą się z wszystkich gier; nagrodę w tęczowych kostkach odbiera się na ekranie osiągnięć. */
-const STATY_KLUCZE = ['zabite', 'bossy', 'mini', 'zlote', 'elity', 'supery', 'bonusy', 'combo'];
-const STAT_IKONA = { zabite: 'miecz', fala: 'flaga', bossy: 'kryt', mini: 'krytMoc', zlote: 'zlota', elity: 'teczowa', combo: 'piorun', supery: 'super', bonusy: 'lancuch', gry: 'serce' };
+const STATY_KLUCZE = ['zabite', 'bossy', 'mini', 'zlote', 'elity', 'supery', 'bonusy', 'combo', 'wygrane'];
+const STAT_IKONA = { zabite: 'miecz', fala: 'flaga', bossy: 'kryt', mini: 'krytMoc', zlote: 'zlota', elity: 'teczowa', combo: 'piorun', supery: 'super', bonusy: 'lancuch', gry: 'serce', wygrane: 'puchar' };
 const OSIAGNIECIA = [
   { id: 'zab1', nazwa: 'Pierwsze odłamki', opis: 'Zniszcz 50 kryształów', stat: 'zabite', cel: 50, nagroda: 5 },
   { id: 'zab2', nazwa: 'Kruszyciel', opis: 'Zniszcz 500 kryształów', stat: 'zabite', cel: 500, nagroda: 20 },
@@ -2369,6 +2665,10 @@ const OSIAGNIECIA = [
   { id: 'fala10', nazwa: 'Twarda wieża', opis: 'Dojdź do 10. fali', stat: 'fala', cel: 10, nagroda: 15 },
   { id: 'fala20', nazwa: 'Nie do ruszenia', opis: 'Dojdź do 20. fali', stat: 'fala', cel: 20, nagroda: 50 },
   { id: 'fala30', nazwa: 'Forteca', opis: 'Dojdź do 30. fali', stat: 'fala', cel: 30, nagroda: 120 },
+  { id: 'fala50', nazwa: 'Pół drogi', opis: 'Dojdź do 50. fali', stat: 'fala', cel: 50, nagroda: 300 },
+  { id: 'fala75', nazwa: 'Otchłań wzywa', opis: 'Dojdź do 75. fali', stat: 'fala', cel: 75, nagroda: 700 },
+  { id: 'fala100', nazwa: 'Ostatnia fala', opis: 'Dojdź do 100. fali', stat: 'fala', cel: 100, nagroda: 1200 },
+  { id: 'wygrana1', nazwa: 'Kryształowy władca', opis: 'Pokonaj Tęczowy Pryzmat na 100. fali', stat: 'wygrane', cel: 1, nagroda: 2500 },
   { id: 'boss1', nazwa: 'Pierwszy boss', opis: 'Pokonaj bossa', stat: 'bossy', cel: 1, nagroda: 10 },
   { id: 'boss2', nazwa: 'Łowca bossów', opis: 'Pokonaj 10 bossów', stat: 'bossy', cel: 10, nagroda: 50 },
   { id: 'mini1', nazwa: 'Bez korony', opis: 'Pokonaj 10 minibossów', stat: 'mini', cel: 10, nagroda: 15 },
@@ -2398,7 +2698,7 @@ function nowyZapis() {
   for (const u of ULEPSZENIA) ul[u.id] = 0;
   const st = {};
   for (const k of STATY_KLUCZE) st[k] = 0;
-  return { wersja: 2, kostki: 0, skorka: 'cegla', ulepszenia: ul, tempoMaks: 1, tempo: 1, dzwiek: true, rekord: 0, gry: 0, zapisano: 0, kupione: [], staty: st, osiagniecia: {} };
+  return { wersja: 2, kostki: 0, skorka: 'cegla', ulepszenia: ul, tempoMaks: 1, tempo: 1, dzwiek: true, rekord: 0, gry: 0, zapisano: 0, kupione: [], staty: st, osiagniecia: {}, poznane: [] };
 }
 const calkowita = (v, min, max) => (typeof v === 'number' && isFinite(v)) ? Math.max(min, Math.min(max, Math.floor(v))) : min;
 function normuj(o) {
@@ -2424,6 +2724,7 @@ function normuj(o) {
   z.rekord = calkowita(o.rekord, 0, 1e6);
   z.gry = calkowita(o.gry, 0, 1e9);
   z.zapisano = calkowita(o.zapisano, 0, 1e15);
+  z.poznane = Array.isArray(o.poznane) ? o.poznane.filter(t => typeof t === 'string' && KSZTALTY[t]).slice(0, 20) : [];
   return z;
 }
 function czytajLokalnie() {
@@ -2523,7 +2824,9 @@ function wczytajGre(g, zakladka, zZapisu) {
   if (!g || typeof g !== 'object' || g.wersja !== 2 || g.koniec || g.demo || !Array.isArray(g.wrogowie) || !Array.isArray(g.pociski) || !g.staty || !g.lg || !g.lp || !g.pole) return false;
   G = g; G.zdarzenia = []; G.pauza = true; G.rozliczona = false;
   for (const k of ['czastki', 'pierscienie', 'biale', 'napisy', 'rozblyski', 'wrogiePociski', 'blyskawice', 'gwiazdy', 'wybuchy', 'meteory']) if (!Array.isArray(G[k])) G[k] = [];
-  for (const k of ['stop', 'blyskEkranu', 'nagrodaBossa', 'pokonaneBossy', 'bonusy', 'bonusyBoss', 'bonusyMini', 'lancuchLicznik', 'cel', 'combo', 'comboCzas', 'najCombo', 'super', 'supery', 'zlote', 'meteorCd', 'pokonaneMini', 'elity', 'wybraneBonusy']) if (typeof G[k] !== 'number') G[k] = 0;
+  for (const k of ['stop', 'blyskEkranu', 'nagrodaBossa', 'pokonaneBossy', 'bonusy', 'bonusyBoss', 'bonusyMini', 'lancuchLicznik', 'cel', 'combo', 'comboCzas', 'najCombo', 'super', 'supery', 'zlote', 'meteorCd', 'pokonaneMini', 'elity', 'wybraneBonusy', 'stopCzasu', 'koniecZa', 'fajerwerkiCd']) if (typeof G[k] !== 'number') G[k] = 0;
+  G.zwyciestwo = !!G.zwyciestwo;
+  if (!G.nowe || typeof G.nowe !== 'object') G.nowe = {};
   if (typeof G.zlotyPrzy !== 'number') G.zlotyPrzy = -1;
   if (!ZDARZENIA_FAL[G.zdarzenieFali]) G.zdarzenieFali = null;
   if (typeof G.wyborZrodlo !== 'string') G.wyborZrodlo = G.wyborBoss ? 'boss' : '';
@@ -2629,6 +2932,9 @@ const IKONY = {
   salwa:     ['a..a..a.', '.a.a.a..', '..aaa...', '........', '..ppp...', '.ppppp..', '.p.p.p..', '.ppppp..'],
   babel:     ['..cccc..', '.c..p.c.', 'c..p...c', 'c......c', 'c......c', 'c......c', '.c....c.', '..cccc..'],
   super:     ['w..a..g.', '.w.a.g..', '..oao...', 'aaapaaa.', '..oao...', '.c.a.b..', 'c..a..b.', '........'],
+  ogien:     ['...o....', '..oo....', '..ooo.o.', '.oooooo.', '.ooaaoo.', 'ooaaaaoo', 'ooaapaoo', '.oaaaao.'],
+  czas:      ['pppppppp', '.pccccp.', '..pccp..', '...pp...', '...pp...', '..paap..', '.paaaap.', 'pppppppp'],
+  puchar:    ['aaaaaaaa', 'a.aaaa.a', 'a.aaaa.a', '.aaaaaa.', '..aaaa..', '...aa...', '..aaaa..', '.pppppp.'],
   glosnik:   ['...p....', '..pp..a.', 'pppp.a.a', 'pppp.a.a', 'pppp.a.a', 'pppp.a.a', '..pp..a.', '...p....'],
   cisza:     ['...p....', '..pp....', 'pppp.w.w', 'pppp..w.', 'pppp.w.w', 'pppp....', '..pp....', '...p....'],
 };
@@ -2726,7 +3032,7 @@ function budujUI() {
     'hud-fala', 'hud-zycie', 'hud-pasek', 'hud-pasek-ramka', 'pauza', 'baner', 'baner-duzy', 'baner-maly', 'nakl-pauza', 'nakl-koniec',
     'wznow', 'poddaj', 'pauza-opis', 'arena', 'umiejetnosci', 'nakl-bonus', 'karty-bonus', 'bonus-pod',
     'plansza', 'combo', 'combo-n', 'zdarzenie-fali', 'super', 'super-pasek',
-    'osiagniecia', 'osi-znaczek', 'wroc-osi', 'osi-kostki', 'saldo-osi', 'staty-gracza', 'lista-osi', 'w-combo', 'w-osi', 'w-fala', 'w-zabite', 'w-kostki', 'w-sklad', 'w-rekord', 'do-menu']) el[id] = $(id);
+    'osiagniecia', 'osi-znaczek', 'wroc-osi', 'osi-kostki', 'saldo-osi', 'staty-gracza', 'lista-osi', 'w-combo', 'w-osi', 'w-fala', 'w-zabite', 'w-kostki', 'w-sklad', 'w-rekord', 'do-menu', 't-koniec', 'okno-koniec']) el[id] = $(id);
   el.ekrany = { menu: $('ekran-menu'), ulepszenia: $('ekran-ulepszenia'), osiagniecia: $('ekran-osiagniecia'), gra: $('ekran-gra') };
   document.querySelectorAll('.miejsce-teczowej').forEach(m => { m.outerHTML = svgKostka('teczowa'); });
   document.querySelectorAll('.miejsce-zlotej').forEach(m => { m.outerHTML = svgKostka('zlota'); });
@@ -2908,7 +3214,9 @@ function odswiezOsiagniecia() {
   el['osi-kostki'].textContent = krotko(zapis.kostki);
   const st = zapis.staty, dl = el['staty-gracza'];
   dl.textContent = '';
-  for (const [n, v] of [['Kryształy', krotko(st.zabite)], ['Najlepsza fala', zapis.rekord || '–'], ['Bossowie', st.bossy], ['Combo', '×' + st.combo], ['Złote', st.zlote], ['Gry', zapis.gry]]) {
+  const pozycje = [['Kryształy', krotko(st.zabite)], ['Najlepsza fala', zapis.rekord || '–'], ['Bossowie', st.bossy], ['Combo', '×' + st.combo], ['Złote', st.zlote], ['Gry', zapis.gry]];
+  if (st.wygrane > 0) pozycje.push(['Wygrane', st.wygrane]);
+  for (const [n, v] of pozycje) {
     const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
     dt.textContent = n; dd.textContent = v;
     d.append(dt, dd); dl.appendChild(d);
@@ -3123,7 +3431,7 @@ function startGry() {
 function pauza() {
   if (!G || G.koniec) return;
   G.pauza = true;
-  el['pauza-opis'].textContent = 'Gra zapisuje się sama. Możesz wyjść i wrócić później.';
+  el['pauza-opis'].textContent = 'Fala ' + G.fala + ' z ' + FALA_FINALOWA + ', ' + KRAINY[krainaFali(G.fala)].nazwa + '. Gra zapisuje się sama.';
   el['nakl-pauza'].hidden = false;
   zapiszGre(true);
 }
@@ -3169,9 +3477,13 @@ function rozlicz() {
   st.zabite += G.zabite; st.bossy += G.pokonaneBossy || 0; st.mini += G.pokonaneMini || 0; st.zlote += G.zlote || 0;
   st.elity += G.elity || 0; st.supery += G.supery || 0; st.bonusy += G.wybraneBonusy || 0;
   st.combo = Math.max(st.combo, G.najCombo || 0);
+  const wygrana = !!G.zwyciestwo;
+  if (wygrana) st.wygrane = (st.wygrane || 0) + 1;
   const nowe = ukonczone().filter(a => !przed.has(a.id));
   zapisz();
   usunZapisGry();
+  el['t-koniec'].textContent = wygrana ? 'Zwycięstwo!' : 'Przegrana';
+  el['okno-koniec'].classList.toggle('przegrana', !wygrana);
   el['w-fala'].textContent = G.fala;
   el['w-zabite'].textContent = G.zabite;
   el['w-kostki'].textContent = '+' + krotko(kostki);
@@ -3188,21 +3500,39 @@ function rozlicz() {
 function obsluzZdarzenia() {
   for (const z of G.zdarzenia) {
     if (z === 'fala') {
-      const ZF = ZDARZENIA_FAL[G.zdarzenieFali];
-      const maly = G.specjalny === 'boss' ? 'Na końcu fali: boss!' : ZF ? ZF.nazwa + '!' : G.ostatniaPremia > 0 ? '+' + G.ostatniaPremia + ' ' + slowoKostki(G.ostatniaPremia, 'zlota') : '';
-      pokazBaner('Fala ' + G.fala, maly);
+      const ZF = ZDARZENIA_FAL[G.zdarzenieFali], k = krainaFali(G.fala);
+      if (k > krainaFali(G.fala - 1)) { // nowa kraina: wygląd mapy płynnie się zmienia, fale lecą dalej
+        pokazBaner('Kraina ' + (k + 1), KRAINY[k].nazwa);
+        Dzwiek.graj('kraina');
+      } else if (G.fala === FALA_FINALOWA) {
+        pokazBaner('Fala ' + G.fala, 'Finał: ' + BOSSY.pryzmat.nazwa, 'czerwony');
+        Dzwiek.graj('fala');
+      } else {
+        const maly = G.specjalny === 'boss' ? 'Na końcu fali: boss!' : ZF ? ZF.nazwa + '!' : G.ostatniaPremia > 0 ? '+' + G.ostatniaPremia + ' ' + slowoKostki(G.ostatniaPremia, 'zlota') : '';
+        pokazBaner('Fala ' + G.fala, maly);
+        Dzwiek.graj('fala');
+      }
       if (ZF) pokazKomunikat(ZF.opis);
       else if (G.fala === 2 && zapis.gry < 3) pokazKomunikat('Stuknij kryształ, a wieża zacznie w niego celować');
       zapiszGre(true);
       if (G.ostatniaPremia > 0) { el['zloto-plus'].textContent = '+' + G.ostatniaPremia; restartAnimacji(el['zloto-plus'], 'graj'); }
-      Dzwiek.graj('fala');
     }
     else if (z === 'wieza') { Dzwiek.graj('wieza'); restartAnimacji(el['hud-pasek-ramka'], 'trafiony'); }
     else if (z === 'mini') { pokazKomunikat('Nadciąga miniboss!'); Dzwiek.graj('mini'); }
     else if (z === 'boss') {
       const b = G.wrogowie.find(e => e.rodzaj === 'boss');
-      pokazBaner('Boss!', b ? b.nazwa : '', 'czerwony');
+      pokazBaner(b && b.finalowy ? 'Finał!' : 'Boss!', b ? b.nazwa : '', 'czerwony');
       Dzwiek.graj('boss');
+    }
+    else if (z === 'zwyciestwo') { pokazBaner('Zwycięstwo!', 'Wieża przetrwała 100 fal!'); Dzwiek.graj('wygrana'); }
+    else if (z === 'nowyStrzelec' || z === 'nowyTarczownik') { // pierwsze spotkanie z nowym kryształem
+      const typ = z === 'nowyStrzelec' ? 'gwiazda' : 'oslona';
+      if (!zapis.poznane.includes(typ)) {
+        zapis.poznane.push(typ);
+        zapiszWkrotce();
+        pokazKomunikat(typ === 'gwiazda' ? 'Strzelec: staje z daleka i strzela w wieżę' : 'Tarczownik: kryształy obok niego dostają o połowę mniej obrażeń');
+        Dzwiek.graj('mini');
+      }
     }
     else if (z === 'bossSmierc') {
       pokazBaner('Boss pokonany!', '+' + G.nagrodaBossa + ' ' + slowoKostki(G.nagrodaBossa, 'zlota') + ' i bonus!');
@@ -3456,8 +3786,9 @@ window.__wieza = {
         if (najtanszy && g.zloto >= cena) kupWGrze(g, najtanszy);
       }
     }
-    return { fala: g.fala, zabite: g.zabite, czas: Math.round(s), teczowe: nagrodaTeczowa(g), lg: Object.values(g.lg).reduce((a, b) => a + b, 0), bossy: g.pokonaneBossy, um: Object.values(g.um).reduce((a, b) => a + b, 0) };
+    return { fala: g.fala, wygrana: !!g.zwyciestwo, zabite: g.zabite, czas: Math.round(s), teczowe: nagrodaTeczowa(g), lg: Object.values(g.lg).reduce((a, b) => a + b, 0), bossy: g.pokonaneBossy, um: Object.values(g.um).reduce((a, b) => a + b, 0) };
   },
+  ustawWzrost(tab) { tab.forEach((w, i) => { if (KRAINY[i]) KRAINY[i].wzrost = w; }); mnozniki.length = 1; },
 };
 
 const hot = window.claude && window.claude.hot;
