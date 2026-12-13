@@ -1,6 +1,6 @@
 // Kanciasta wieża offline: wszystkie pliki gry leżą w pamięci telefonu.
 // Gra zawsze startuje z pamięci, a gdy jest internet, po cichu pobiera nowszą wersję na następne uruchomienie.
-const WERSJA = 'kanciasta-wieza-1';
+const WERSJA = 'kanciasta-wieza-2';
 const PLIKI = ['./', './index.html', './manifest.webmanifest', './ikona-180.png', './ikona-192.png', './ikona-512.png', './ikona-maskowalna-512.png'];
 
 self.addEventListener('install', e => {
